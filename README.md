@@ -29,7 +29,7 @@ Generation may incur charges. Set QUICKROUTER_API_KEY only in the local environm
 
 See [reproduction notes](doc/vem-letter/REPRODUCE.md) for the two evaluation protocols. Media and generated artifacts live outside this source snapshot. The evaluation scripts require the archived experiments and the gallery builder expects the full local media tree. The standalone display site already contains its compiled assets and needs no Python or API credentials.
 
-The example gallery includes aerial views of Paris, Cologne and Sydney and street scenes in Liège, Brussels and Luxembourg City. The featured Cologne sequence uses the corrected twin towers. Earlier incomplete geometry remains in the historical archive only.
+The gallery, manuscript and atlas share [one matched pair per route](scripts/vem_pairs.json) for Cologne, Paris, Sydney, Liège and Brussels. Older runs, the Eiffel orbit and the Luxembourg platform walk remain in the media archive. The corrected Cologne pullback retains both towers.
 
 ## Upstream and credits
 

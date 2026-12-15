@@ -8,6 +8,7 @@ from zipfile import ZIP_STORED, ZipFile
 
 import cv2 as cv
 import aerial_contours as ac
+from vem_pairs import load_pairs
 
 ROOT = ac.ROOT
 DOC = ROOT/'doc/vem-letter'
@@ -25,42 +26,6 @@ LOCATIONS = {
     'brussels': ('Atomium','Brussels, Belgium','Driving','50.89° N  4.34° E'),
     'luxembourg': ('Gare Centrale','Luxembourg City','Platform walk','49.60° N  6.13° E')
 }
-SERIES = {
-    'cologne': [('Pullback', ac.BASE/'cologne-centre-pullback-v2/minimax-h3')],
-    'arc': [('Run A',ac.CASES['arc-old']),('Run B',ac.CASES['arc-new'])],
-    'sydney': [('Run B',ac.CASES['sydney-new']),('Run A',ac.CASES['sydney-old'])],
-    'eiffel': [('Run A',ac.CASES['eiffel-old']),('Run B',ac.CASES['eiffel-new'])],
-    'liege': [('Cycling',ST/'liege-b3/photo-reference/matched-h3'),
-              ('Original',ST/'liege-b3/minimax-h3')],
-    'brussels': [('Wide',ST/'brussels-atomium/photo-reference/matched-h3-wide'),
-                 ('Original',ST/'brussels-atomium/minimax-h3'),
-                 ('Portrait',ST/'brussels-atomium/photo-reference/matched-h3')],
-    'luxembourg': [('Walking',ST/'luxembourg-gare/photo-reference')]
-}
-# A paired run reuses the original video byte for byte. Keep one copy in the archive.
-PAIRS = {
-    ('cologne','Pullback'):'cologne', ('arc','Run A'):'arc', ('eiffel','Run A'):'eiffel',
-    ('sydney','Run A'):'sydney-a', ('sydney','Run B'):'sydney-b', ('brussels','Wide'):'brussels'
-}
-
-
-def submitted_photos(folder, proxy, files, table):
-    """Resolve only images from completed requests. Never export the request log."""
-    if folder == EF:  # Legacy orbit predates photo conditioning.
-        return []
-    record = json.loads((folder/'generation.json').read_text(encoding='utf-8'))
-    if record['state'] != 'complete' or record['reference_sha256'] != files[table[proxy]]['sha256']:
-        raise ValueError(f'Unverified video input in {folder}')
-    photos = []
-    for ref in record.get('reference_images', []):
-        matches = [i for path, i in table.items() if path.name == ref['filename']
-                   and files[i]['kind'] == 'image' and files[i]['sha256'] == ref['sha256']]
-        if not matches:
-            raise ValueError(f'Missing submitted photo in {folder}')
-        photos.append(matches[0])
-    return photos
-
-
 def location(path):
     s=path.as_posix().lower()
     for key in LOCATIONS:
@@ -105,27 +70,13 @@ def build():
             table[p]=len(files)
             files.append(entry)
     sites=[]
+    pairs=load_pairs()
     for key,(label,place,motion,coords) in LOCATIONS.items():
-        versions=[]
-        candidates=[]
-        for title,original in SERIES[key]:
-            a=original/'reference.mp4'
-            pair_folder=PAIRS.get((key,title))
-            if pair_folder:
-                guided=REG/'photo-pairs'/pair_folder
-                if (guided/'realistic.mp4').exists():
-                    candidates.append((title,guided,a))
-            candidates.append((title,original,a))
-        for title,p,a in candidates:
-            b=p/('realistic-native.mp4' if p.name=='matched-h3-wide' else 'eiffel-orbit-realistic.mp4' if p==EF else 'realistic.mp4')
-            photos=submitted_photos(p,a,files,table)
-            if 'photo-pairs' in p.parts and not photos:
-                raise ValueError(f'No verified reference photo for {p}')
-            pair=[table[a],table[b]]
-            for index in pair:
-                entry=files[index]
-                if 'poster' in entry:
-                    continue
+        site=dict(key=key,label=label,place=place,motion=motion,coords=coords)
+        if key in pairs:
+            site['pair']={role:table[p] for role,p in pairs[key].items()}
+            for role in ('proxy','with','without'):
+                entry=files[site['pair'][role]]
                 cap=cv.VideoCapture(str(ROOT/entry['path']))
                 assert abs(cap.get(5)-24)<.001 and cap.get(7)>=120
                 cap.set(1,60)
@@ -135,8 +86,7 @@ def build():
                 poster='media/'+entry['sha256'][:24]+'-60.jpg'
                 assert cv.imwrite(str(OUT/poster),img,[cv.IMWRITE_JPEG_QUALITY,94])
                 entry['poster']=poster
-            versions.append(dict(label=title,pair=pair,photos=photos,baseline=not photos))
-        sites.append(dict(key=key,label=label,place=place,motion=motion,coords=coords,versions=versions))
+        sites.append(site)
     stills=[('eiffel','Gemini',EF/'eiffel-image-reference.png',EF/'gemini-eiffel.png'),
             ('eiffel','GPT',EF/'eiffel-image-reference.png',EF/'gpt-eiffel.png')]
     for key,stem in [('arc','arc-de-triomphe'),('sydney','sydney-harbour')]:
@@ -150,10 +100,14 @@ def build():
         if f!='gallery.js':
             shutil.copyfile(SITE/f,OUT/f)
         html=html.replace(f'"{f}"',f'"{f}?v={digest(OUT/f)[:12]}"')
-    (OUT/'index.html').write_text(html,encoding='utf-8')
     for f in ['main.pdf','atlas-screen.pdf']:
         shutil.copyfile(DOC/f,OUT/f)
+        html=html.replace(f'"{f}"',f'"{f}?v={digest(OUT/f)[:12]}"')
+    (OUT/'index.html').write_text(html,encoding='utf-8')
     wanted={e[k] for e in files for k in ('url','poster') if k in e}
+    for path in media.glob('*-60.jpg'):
+        if path.relative_to(OUT).as_posix() not in wanted and len(path.name)==31:
+            path.unlink()  # obsolete generated preview only
     assert wanted=={p.relative_to(OUT).as_posix() for p in media.iterdir()}, 'Use an empty build directory if originals changed'
     print('Originals',len(files),'unique',len(set(e['sha256'] for e in files)),'size',sum(p.stat().st_size for p in OUT.rglob('*') if p.is_file()))
 

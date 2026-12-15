@@ -2,7 +2,7 @@
 
 A code-driven world model grounded in an Earth Proxy.
 
-[Project gallery](https://likaiucas.github.io/vem-project/) · [Paper draft](https://github.com/likaiucas/vem-project/blob/main/main.pdf) · [Media repository](https://github.com/likaiucas/vem-project)
+[Project gallery](https://likaiucas.github.io/vem-project/) · [Reference photo comparisons](https://likaiucas.github.io/vem-project/#references) · [Paper draft](https://github.com/likaiucas/vem-project/blob/main/main.pdf) · [Media repository](https://github.com/likaiucas/vem-project)
 
 The Earth Proxy maps OpenStreetMap features to 3D geometry, executes camera paths and scripted actors, and renders observations with depth and semantic labels. An optional generation step synthesizes appearance. Generated video can deviate from the requested camera path. Validate projected labels before transferring them.
 
@@ -29,7 +29,7 @@ Generation may incur charges. Set QUICKROUTER_API_KEY only in the local environm
 
 See [reproduction notes](doc/vem-letter/REPRODUCE.md) for the two evaluation protocols. Media and generated artifacts live outside this source snapshot. The evaluation scripts require the archived experiments and the gallery builder expects the full local media tree. The standalone display site already contains its compiled assets and needs no Python or API credentials.
 
-The example gallery includes aerial views of Paris, Cologne and Sydney and street scenes in Liège, Brussels and Luxembourg City. The featured Cologne sequence uses the corrected twin towers. Earlier incomplete geometry remains in the historical archive only.
+The gallery, manuscript and atlas share [one matched pair per route](scripts/vem_pairs.json) for Cologne, Paris, Sydney, Liège and Brussels. Older runs, the Eiffel orbit and the Luxembourg platform walk remain in the media archive. The corrected Cologne pullback retains both towers.
 
 ## Upstream and credits
 

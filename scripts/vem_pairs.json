@@ -1,0 +1,92 @@
+{
+  "cologne": {
+    "proxy": {
+      "path": "regional-landmarks/aerial-regression/verified/cologne-centre-pullback-v2/minimax-h3/reference.mp4",
+      "sha256": "4949d75d872bb1cbf7134ef9ad2dd02a942d37886123de4de268ede04a0360a3"
+    },
+    "without": {
+      "path": "regional-landmarks/aerial-regression/verified/cologne-centre-pullback-v2/minimax-h3/realistic.mp4",
+      "sha256": "bc7070314af72ccfcbc7e84b76e236bf7022eee5f530b9812225984982959367"
+    },
+    "with": {
+      "path": "regional-landmarks/photo-pairs/cologne/realistic.mp4",
+      "sha256": "1f4081d3e7a99db86bb17d78cbca8ccbe80a89411160be102ba649294945212b"
+    },
+    "photo": {
+      "path": "regional-landmarks/reference-skill-validation/cologne-dom.jpg",
+      "sha256": "cccdfc92aa5ad531fe3bd4f0eb55916785326e3aec0361280dfa44bea44ca6a0"
+    }
+  },
+  "arc": {
+    "proxy": {
+      "path": "regional-landmarks/aerial-regression/verified/arc-de-triomphe-nadir-v2/minimax-h3/reference.mp4",
+      "sha256": "5db2154e582966d3be87a5b0d44ff5b9b8c90efeeb1071094a1d98c8a720e0f4"
+    },
+    "without": {
+      "path": "regional-landmarks/aerial-regression/verified/arc-de-triomphe-nadir-v2/minimax-h3/realistic.mp4",
+      "sha256": "66b0610462fc0281b884a826d7ad1dbd13f8b84a9ad23d01095d57ab166aea36"
+    },
+    "with": {
+      "path": "regional-landmarks/photo-pairs/arc/realistic.mp4",
+      "sha256": "93b18d0a9dba474cb9d260059638c1715530968ad45c40e27c14c18ad982e720"
+    },
+    "photo": {
+      "path": "regional-landmarks/h3-reference-rerun/arc-de-triomphe-dec06-final/arc-ign.jpg",
+      "sha256": "891d32a177fb1faa5eb86ac8e02518599c9bb94be2b0872d3c55e9844053044c"
+    }
+  },
+  "sydney": {
+    "proxy": {
+      "path": "regional-landmarks/h3-reference-rerun/sydney-harbour-dec06/reference.mp4",
+      "sha256": "5d77ec04c9fea8d12f345ea48f9f3602bf2f04479501e07f7c5d2b51e7c17a07"
+    },
+    "without": {
+      "path": "regional-landmarks/h3-reference-rerun/sydney-harbour-dec06/realistic.mp4",
+      "sha256": "f8037e21306dd0bf6186dced1f7904cac969260ae282d9fe19559a394cec7878"
+    },
+    "with": {
+      "path": "regional-landmarks/photo-pairs/sydney-b/realistic.mp4",
+      "sha256": "10ebc960b5baf3c6e0ec6b7a01a28bfe01649d07f0f8f085eb5b476df2c13369"
+    },
+    "photo": {
+      "path": "regional-landmarks/reference-skill-validation/sydney-detail.jpg",
+      "sha256": "e95e5bf0df31cd27af713dfe86e58300fe19a5650290c2b98f0ddbc2e33f004b"
+    }
+  },
+  "liege": {
+    "proxy": {
+      "path": "street-tours/liege-b3/photo-reference/matched-h3/reference.mp4",
+      "sha256": "caeb79a05598098f9da04e1b9c6f0f94eaf69bcec6850e5ddcf711b266295889"
+    },
+    "without": {
+      "path": "street-tours/liege-b3/minimax-h3/realistic.mp4",
+      "sha256": "beac80e83a30ae2f64f99df391db42dbfac4174eca3a2a2180d25a6fb59d38a7"
+    },
+    "with": {
+      "path": "street-tours/liege-b3/photo-reference/matched-h3/realistic.mp4",
+      "sha256": "a22b117d877b93a65408b1610ec0bd87410d0861b09546dcfe226f9a9dc3335a"
+    },
+    "photo": {
+      "path": "street-tours/liege-b3/photo-reference/matched-h3/facade-reference.jpg",
+      "sha256": "bcdbc03b15594f04f4dbc21bb03de5f5b1af3b43e09a87aa63d81ed1fc0af2ea"
+    }
+  },
+  "brussels": {
+    "proxy": {
+      "path": "street-tours/brussels-atomium/photo-reference/matched-h3-wide/reference.mp4",
+      "sha256": "c00f23a62f98c6b6c5d9fb5ac8a6136edb81bd5e85d722beebe682b743791afe"
+    },
+    "without": {
+      "path": "street-tours/brussels-atomium/photo-reference/matched-h3-wide/realistic-native.mp4",
+      "sha256": "a5df8422f0f312037bb5551121723828f3edec09c4684a5fb4e7632428b68791"
+    },
+    "with": {
+      "path": "regional-landmarks/photo-pairs/brussels/realistic.mp4",
+      "sha256": "ac198145bf701ded91f944ee4063d8132f48b3d144e9bef41251a932ae65cc94"
+    },
+    "photo": {
+      "path": "street-tours/brussels-atomium/photo-reference/matched-h3/facade-reference.jpg",
+      "sha256": "ed55d32c1f93a3feb3ff3fa5cd44b90c194f611292839ceb42ec1eee05c9f87d"
+    }
+  }
+}

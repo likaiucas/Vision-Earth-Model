@@ -7,7 +7,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.colors import HexColor
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT/'regional-landmarks/grsl'
+DATA = ROOT/'regional-landmarks/grsl/paired'
 
 
 def plot():
@@ -18,10 +18,17 @@ def plot():
     c.setFont('Helvetica-Bold',9)
     c.setFillColorRGB(1,1,1)
     c.drawCentredString(124,165,'Paris  /  Arc de Triomphe     ·     Nadir pass')
-    series = [list(csv.DictReader((DATA/f'arc-{label}.csv').open())) for label in ('old','new')]
+    appearance=list(csv.DictReader((DATA/'appearance.csv').open()))
+    series=[]
+    for role in ('without','with'):
+        rows=list(csv.DictReader((DATA/f'arc-{role}.csv').open()))
+        for row,values in zip(rows,appearance,strict=True):
+            assert row['frame']==values['frame']
+            row['generated']=values[role]
+        series.append(rows)
     for k, baseline, low, high, ticks, label, scale in [
-            ('generated', 92, .3, .6, [.3,.4,.5,.6], 'LPIPS', 1),
-            ('adjusted_cps', 18, -15, 35, [-10,0,10,20,30], 'Adjusted CPS x 100', 100)]:
+            ('generated', 92, .2, .4, [.2,.25,.3,.35,.4], 'LPIPS', 1),
+            ('adjusted_cps', 18, 0, 40, [0,10,20,30,40], 'Adjusted CPS x 100', 100)]:
         def y(v):
             return baseline + 49*(v-low)/(high-low)
         c.setFont('Helvetica-Bold',8)
@@ -50,7 +57,7 @@ def plot():
             if k=='generated':
                 x = 79+85*j
                 c.line(x,149,x+17,149)
-                c.drawString(x+20,147,'B (with photo)' if j else 'A (no photo)')
+                c.drawString(x+20,147,'With photo' if j else 'Without photo')
             c.setDash()
     c.save()
 

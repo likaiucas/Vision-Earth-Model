@@ -17,12 +17,13 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
 import aerial_contours as ac
+from vem_pairs import KEYS,load_pairs
 
 ROOT = ac.ROOT
 REG = ROOT/'regional-landmarks'
 DOC = ROOT/'doc/vem-letter'
 FIG = DOC/'figures'
-TIFF = DOC/'tiff'
+TIFF = DOC/'paired-tiff'
 CONTACT = DOC/'visual-atlas.pdf'
 TIMES = (12, 36, 60, 84, 108)
 NAVY = '#102e43'
@@ -41,21 +42,11 @@ LOC = {
     'brussels': ('Brussels, Belgium', 'Atomium', 'Driving'),
     'lux': ('Luxembourg City', 'Gare Centrale', 'Platform walk')
 }
-STREET = {
-    'liege': 'liege-b3/photo-reference/matched-h3',
-    'brussels': 'brussels-atomium/photo-reference/matched-h3-wide',
-    'lux': 'luxembourg-gare/photo-reference'
-}
 STILLS = {'arc': 'arc-de-triomphe', 'sydney': 'sydney-harbour'}
 
 
 def comparison(key, role):
-    # The Cologne Gemini still was conditioned on an incomplete tower.
-    if key == 'cologne':
-        return frame(key, 'proxy' if role == 'proxy' else 'h3', 60)
     return frame(key, 'still-'+role, 0)
-SOURCES = {**ac.CASES, 'cologne': ac.BASE/'cologne-centre-pullback-v2/minimax-h3',
-           **{k: ROOT/'street-tours'/v for k,v in STREET.items()}}
 FONTDIR = Path(reportlab.__file__).parent/'fonts'
 for name, f in [('R','Vera.ttf'),('B','VeraBd.ttf')]:
     pdfmetrics.registerFont(TTFont(name, str(FONTDIR/f)))
@@ -84,13 +75,11 @@ def extract():
                      data.shape[1], data.shape[0], source.relative_to(ROOT).as_posix(),
                      hashlib.sha256(source.read_bytes()).hexdigest()])
 
-    for key, folder in SOURCES.items():
-        output = {'brussels':'realistic-native.mp4','eiffel-old':'eiffel-orbit-realistic.mp4'}.get(key,'realistic.mp4')
-        for role, filename in [('proxy','reference.mp4'),('h3',output)]:
-            path = folder/filename
-            if role=='proxy' and (folder/'generation.json').exists():
-                digest=json.loads((folder/'generation.json').read_text())['reference_sha256']
-                assert digest==hashlib.sha256(path.read_bytes()).hexdigest(), key
+    pairs=load_pairs()
+    for key, paths in pairs.items():
+        record(key,'photo',0,paths['photo'],cv.imread(str(paths['photo'])),'submitted photograph')
+        for role in ['proxy','without','with']:
+            path=paths[role]
             video = cv.VideoCapture(str(path))
             assert abs(video.get(cv.CAP_PROP_FPS)-24)<.001, path
             for n in range(max(TIMES)+1):
@@ -107,10 +96,11 @@ def extract():
     for role, filename in [('proxy','eiffel-image-reference'),('gemini','gemini-eiffel'),('gpt','gpt-eiffel')]:
         path=ROOT/'eiffel-api-result'/(filename+'.png')
         record('eiffel','still-'+role,0,path,cv.imread(str(path)),'single image')
-    camera=json.loads((ac.CASES['arc-new']/'capture.json').read_text())
+    camera=json.loads(pairs['arc']['proxy'].with_name('capture.json').read_text())
     for epoch in ['2011-2015','2016-2020']:
         path=REG/'grsl'/(epoch+'.jpg')
-        record('arc',epoch,60,path,ortho(cv.imread(str(path)),camera,60),'projected ortho',60)
+        for n in TIMES[::2]:
+            record('arc',epoch,n,path,ortho(cv.imread(str(path)),camera,n),'projected ortho',n)
     with (TIFF/'sources.csv').open('w',newline='',encoding='utf-8-sig') as stream:
         w=csv.writer(stream)
         w.writerow(['file','city','site','source_type','role','frame','seconds','width','height','source','source_sha256'])
@@ -140,50 +130,38 @@ def tile(c,path,x,y,w,h,full=False):
         c.drawImage(ImageReader(im),x+(w-a)/2,y+(h-b)/2,width=a,height=b)
 
 
-def video_grid(c,keys,y,cat):
-    gutter=26
-    group=160
-    for j,key in enumerate(keys):
-        x=gutter+j*163
-        town,site,shot=city(key)
-        tag = ['a','b','c'][j] if cat=='Aerial' else ['d','e','f'][j]
-        label(c,x,y+13,group,13,'('+tag+')  '+town.split(',')[0]+'  /  '+site,8.1,NAVY,WHITE)
-        label(c,x,y,79.5,12,'Proxy input',7.7)
-        label(c,x+80.5,y,79.5,12,'H3  /  '+shot,7.5,'#e0f2ee',TEAL)
-    label(c,0,y+13,25,13,cat,7.2,NAVY,WHITE)
-    label(c,0,y,25,12,'Time',7.2)
-    for i,n in enumerate(TIMES[::2]):
-        yy=y-(i+1)*46
-        label(c,0,yy,25,45,f'{n/24:.1f} s',7.3)
-        for j,key in enumerate(keys):
-            for k,role in enumerate(['proxy','h3']):
-                tile(c,frame(key,role,n),gutter+j*163+k*80.5,yy,79.5,45)
-
-
 def print_figures():
-    c=Canvas(str(FIG/'sequences.pdf'),pagesize=(512,334),invariant=True)
-    c.setTitle('Earth Proxy and MiniMax-H3 | Aerial and street sequences')
-    video_grid(c,['arc-new','sydney-new','eiffel-new'],308,'Aerial')
-    video_grid(c,list(STREET),138,'Street')
+    c=Canvas(str(FIG/'sequences.pdf'),pagesize=(512,391),invariant=True)
+    c.setTitle('Five matched observations at 2.5 seconds')
+    for j,text in enumerate(['Shared Earth Proxy','Without photo','With photo','Submitted photo']):
+        label(c,80+j*108,374,107,17,text,8.7,TEAL if j==2 else NAVY,WHITE)
+    for i,key in enumerate(KEYS):
+        y=300-i*75
+        town,site,motion=city(key)
+        label(c,0,y+47,79,26,town.split(',')[0],9,NAVY,WHITE)
+        label(c,0,y+23,79,23,site,8.2)
+        label(c,0,y+1,79,21,motion,7.8,WHITE,MUTED,'R')
+        for j,role in enumerate(('proxy','without','with','photo')):
+            tile(c,frame(key,role,0 if role=='photo' else 60),80+j*108,y+1,107,72)
     c.save()
     c=Canvas(str(FIG/'stills.pdf'),pagesize=(512,118),invariant=True)
-    c.setTitle('Aerial views | Gemini stills and a MiniMax-H3 frame')
-    for j,key in enumerate(['arc','cologne','sydney']):
+    c.setTitle('Regional details in three single-image requests')
+    for j,key in enumerate(['arc','eiffel','sydney']):
         town,site,_=city(key)
         label(c,j*171.5,104,169,14,'('+chr(97+j)+')  '+town.split(',')[0]+'  /  '+site,8.3,NAVY,WHITE)
         for k,role in enumerate(['proxy','gemini']):
             x=j*171.5+k*85
-            labels = ['Proxy / 2.5 s','H3 / 2.5 s'] if key=='cologne' else ['Proxy input','Gemini output']
+            labels = ['Proxy input','Gemini output']
             label(c,x,91,84,12,labels[k],7.9, PAPER if not k else '#e0f2ee',INK if not k else TEAL)
             tile(c,comparison(key,role),x,43,84,47.5)
         # Local crops show a feature at greater magnification, with the crop indicated.
-        cx,cy={'arc':(.50,.54),'cologne':(.46,.45),'sydney':(.51,.52)}[key]
+        cx,cy={'arc':(.50,.54),'eiffel':(.47,.43),'sydney':(.51,.52)}[key]
         for k,role in enumerate(['proxy','gemini']):
             x=j*171.5+k*85
             path=comparison(key,role)
             with Image.open(path) as im:
                 w,h=im.size
-                frac=.70 if key=='cologne' else .49
+                frac=.49
                 dy=frac*w*41/84/h
                 bounds=(cx-frac/2,cy-dy/2,cx+frac/2,cy+dy/2)
                 crop=im.crop(tuple(round(v*s) for v,s in zip(bounds,(w,h,w,h))))
@@ -195,19 +173,16 @@ def print_figures():
                            frac*w*factor,dy*h*factor,stroke=1,fill=0)
                 c.drawImage(ImageReader(crop),x,0,width=84,height=41,preserveAspectRatio=True)
     c.save()
-    c=Canvas(str(FIG/'arc.pdf'),pagesize=(512,99),invariant=True)
-    c.setTitle('Paris | Arc de Triomphe at 2.5 seconds')
-    label(c,0,85,512,14,'Paris, France    /    Arc de Triomphe      ·      Nadir pass at 2.5 s',8.8,NAVY,WHITE)
-    for j,(text,path) in enumerate([
-            ('IGN 2011–2015',frame('arc','2011-2015',60)),
-            ('Proxy A',frame('arc-old','proxy',60)),('H3 A',frame('arc-old','h3',60)),
-            ('Proxy B',frame('arc-new','proxy',60)),('H3 B',frame('arc-new','h3',60)),
-            ('IGN 2016–2020',frame('arc','2016-2020',60))]):
-        x=j*85.5
-        label(c,x,71,84.5,13,text,8,PAPER,TEAL if 'H3' in text else INK)
-        tile(c,path,x,22,84.5,48)
-        foot=['Real mosaic','RGB input','No photo','RGB input','With photo','Real mosaic'][j]
-        label(c,x,6,84.5,15,foot,7.6,WHITE,MUTED,'R')
+    c=Canvas(str(FIG/'arc.pdf'),pagesize=(512,189),invariant=True)
+    c.setTitle('Paris | Arc de Triomphe | Nadir pass')
+    label(c,0,172,38,16,'Time',8,NAVY,WHITE)
+    for j,h in enumerate(['IGN 2011–2015','Proxy','Without photo','With photo','IGN 2016–2020']):
+        label(c,39+j*94.6,172,94,16,h,8.3,TEAL if j==3 else NAVY,WHITE)
+    for i,n in enumerate(TIMES[::2]):
+        y=115-i*57
+        label(c,0,y,38,56,f'{n/24:.1f} s',8.5)
+        for j,role in enumerate(('2011-2015','proxy','without','with','2016-2020')):
+            tile(c,frame('arc',role,n),39+94.6*j,y,94,56)
     c.save()
 
 
@@ -220,53 +195,50 @@ def export_tiffs():
             im.save(TIFF/('plate-'+name+'.tif'),compression='tiff_lzw',dpi=(600,600))
 
 
+CREDITS = {
+    'cologne':'© Raimond Spekking / CC BY-SA 4.0 via Wikimedia Commons · resized',
+    'arc':'IGN France · Géoplateforme · resized overhead orthophoto',
+    'sydney':'Dietmar Rabich · Wikimedia Commons · CC BY-SA 4.0 · resized',
+    'liege':'Prix de l’architecture et de l’urbanisme de Liège · façade detail',
+    'brussels':'Rkieferbaum · Wikimedia Commons · CC BY-SA 4.0 · resized'
+}
+NOTES={
+    'cologne':'Closer view of the twin spires, train shed and Rhine.',
+    'arc':'One overhead view supplies road and roof materials.',
+    'sydney':'Opposite shore. Use the tiles and podium as visual cues.',
+    'liege':'Exterior finishes from a different side of the building.',
+    'brussels':'Portrait view through trees. Both videos use the wide shot.'
+}
+
+
 def atlas():
-    c=Canvas(str(CONTACT),pagesize=(600,930),invariant=True)
-    c.setTitle('Vision Earth Model | Visual atlas')
-    def head(no,cat,title,sub):
-        label(c,22,888,556,21,'VISION EARTH MODEL       /       '+cat.upper(),9,NAVY,WHITE,align='left')
-        label(c,529,888,49,21,f'{no:02d} / 12',9,TEAL,WHITE)
-        label(c,17,853,560,32,title,18,WHITE,INK,align='left')
-        label(c,17,829,560,23,sub,10,WHITE,MUTED,'R','left')
-    def foot(s):
-        label(c,17,25,563,19,s,9,WHITE,INK,'B','left')
-        label(c,17,9,563,14,'Map data © OpenStreetMap contributors   /   OSM2World   ·   Synthetic outputs are not observations.',8,WHITE,MUTED,'R','left')
-        c.showPage()
-    order=['arc-old','arc-new','sydney-old','sydney-new','eiffel-old','eiffel-new','cologne',*STREET]
-    for no,key in enumerate(order,1):
+    c=Canvas(str(CONTACT),pagesize=(720,960),invariant=True)
+    c.setTitle('Vision Earth Model | Matched observations')
+    for i,key in enumerate(KEYS):
         town,site,shot=city(key)
-        run='Run A' if key.endswith('old') else 'Run B' if key.endswith('new') else 'Qualitative example'
-        context={'arc-new':'IGN orthophoto','eiffel-new':'historical aerial photo','lux':'platform and train photos','liege':'facade photo'}.get(key,'none')
-        head(no,'Street video' if key in STREET else 'Aerial video',town+'   /   '+site,shot+'     ·     '+run+'     ·     Auxiliary photograph: '+context)
-        for x,w,t in [(22,39,'Time'),(64,255,'Earth Proxy   /   RGB input'),(323,255,'MiniMax-H3   /   Generated video')]:
-            label(c,x,801,w,21,t,10,TEAL if x>320 else PAPER,WHITE if x>320 else INK)
-        for j,n in enumerate(TIMES):
-            y=653-j*148
-            label(c,22,y,39,144,f'{n/24:.1f} s',10)
-            for k,role in enumerate(['proxy','h3']):
-                tile(c,frame(key,role,n),64+259*k,y,255,144,True)
-        foot('Same timestamps at 24 fps   /   Frames 12, 36, 60, 84 and 108   /   Full field of view')
-    for no,keys in [(11,['arc','sydney','cologne']),(12,['eiffel','eiffel'])]:
-        head(no,'Aerial views','Aerial comparisons   /   '+('Three sites' if no==11 else 'Paris, France'),
-             'The Cologne pair shows frame 60 of the pullback. All other pairs show single-image synthesis.' if no==11 else
-             'Single-image synthesis from a proxy render. These examples are excluded from the video scores.')
-        for i,key in enumerate(keys):
-            y=580-255*i if no==11 else 520-i*353
-            town,site,_=city(key)
-            role='gpt' if no==12 and i==1 else 'gemini'
-            top=y+156 if no==11 else y+245
-            label(c,22,top+24,556,24,town+'   /   '+site,11,NAVY,WHITE)
-            output='MiniMax-H3   /   2.5 s' if key=='cologne' else ('GPT image output' if role=='gpt' else 'Gemini 3.1 Flash Image   /   Output')
-            for x,t,fn in [(22,'Earth Proxy   /   Input','proxy'),(302,output,role)]:
-                label(c,x,top,276,23,t,10)
-                tile(c,comparison(key,fn),x,top-157,276,156,True)
-                if no==12:
-                    with Image.open(frame(key,'still-'+fn,0)) as im:
-                        w,h=im.size
-                        crop=im.crop((round(.33*w),round(.26*h),round(.67*w),round(.55*h)))
-                        c.drawImage(ImageReader(crop),x,top-291,276,131,preserveAspectRatio=True)
-        foot('Bottom panels show a central detail of each view.' if no==12 else 'Earlier proxy versions are retained to show how input geometry affects the output.')
+        label(c,20,920,680,21,f'VISION EARTH MODEL     /     {i+1:02d}    ·    {shot.upper()}',10,NAVY,WHITE,align='left')
+        tile(c,frame(key,'photo',0),504,780,196,130,True)
+        label(c,20,877,478,30,town+'    /    '+site,17,WHITE,INK,align='left')
+        label(c,20,844,478,25,'One shared camera sequence. The right output also receives the photo.',10,WHITE,TEAL,align='left')
+        label(c,20,818,478,26,NOTES[key],10,WHITE,MUTED,'R','left')
+        label(c,20,788,478,24,CREDITS[key],9,WHITE,MUTED,'R','left')
+        label(c,504,762,196,17,'Submitted photo',9,PAPER)
+        for j,s in enumerate(['Earth Proxy','Without photo','With photo']):
+            label(c,68+j*211,733,209,23,s,11,NAVY if j!=2 else TEAL,WHITE)
+        for row,n in enumerate(TIMES):
+            y=593-row*132
+            label(c,20,y,46,126,f'{n/24:.1f} s',10)
+            for j,role in enumerate(('proxy','without','with')):
+                tile(c,frame(key,role,n),68+j*211,y,209,126,True)
+        label(c,20,31,680,19,'MiniMax-H3    /    Shared RGB input    /    Frame indices 12, 36, 60, 84 and 108 at 24 fps',9,WHITE,INK,align='left')
+        label(c,20,12,680,16,'Map data © OpenStreetMap contributors   /   OSM2World   ·   Synthetic outputs may depart from the mapped scene.',8.5,WHITE,MUTED,'R','left')
+        c.showPage()
     c.save()
+    with pymupdf.open(CONTACT) as full, pymupdf.open() as light:
+        for page in full:
+            p=light.new_page(width=720,height=960)
+            p.insert_image(p.rect,stream=page.get_pixmap(dpi=165).tobytes('jpeg',jpg_quality=92))
+        light.save(DOC/'atlas-screen.pdf',deflate=True)
 
 
 if __name__=='__main__':
