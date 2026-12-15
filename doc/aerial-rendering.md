@@ -45,11 +45,15 @@ colors from scene object types and OSM tags for buildings, roads, rail, water, v
 areas, terrain and other mapped objects. These classes reflect the modeled OSM scene.
 Use `semantics.mkv` (lossless FFV1) for exact pixel colors and `semantics.mp4` for browser playback.
 
+### Optional generation
+
+Follow the [local setup in the README](../README.md#optional-video-generation) to set `VEM_API_BASE_URL` and `VEM_API_TOKEN` in your terminal. Supply the HTTPS API prefix including the version path. The script appends the submission and polling routes. Both values are required only for generation. The command below can incur charges.
+
 ```text
 python scripts/aerial_generate.py out/area --prompt "Re-render the reference as daylight aerial footage."
 ```
 
-Set `QUICKROUTER_API_KEY` before submitting. By default, the submission script blocks captures
+By default, the submission script blocks captures
 flagged for review. Use `--accept-degraded` only after inspecting the affected geometry.
 Once accepted, a task can be resumed by rerunning the same command. If a POST times out before
 returning an ID, reconcile the task against the exact input before supplying `--verified-task-id`.

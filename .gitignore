@@ -60,3 +60,6 @@ __pycache__/
 *.log
 *-headers.txt
 *-response.json
+generation.json
+generation-*.json
+*.part

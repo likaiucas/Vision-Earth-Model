@@ -23,13 +23,50 @@ Use Python 3.11 or later and FFmpeg for capture. See [aerial rendering](doc/aeri
 python scripts/street_tour.py scene.osm examples/street/liege-b3.json out/liege --classpath "<desktop-runtime-classpath>" --fps 24
 ```
 
-Generation may incur charges. Set QUICKROUTER_API_KEY only in the local environment if explicitly using the optional API. Never commit credentials or request and response logs.
+## Optional video generation
+
+Local rendering, annotations and the gallery work without an API account. Generating a realistic video may incur charges. Use an H3-compatible service that you trust with your reference video and any submitted photos.
+
+Supply both values in your own terminal session. There is no built-in server or token.
+
+| Environment variable | What to enter |
+| --- | --- |
+| `VEM_API_BASE_URL` | The HTTPS prefix from your provider, including its API path and version. Take the submission URL and remove `/video_generation` and the query string. |
+| `VEM_API_TOKEN` | Your own token alone. The client adds the Bearer authorization header. |
+
+The client appends `/video_generation?sort=success_rate` for submission and `/query/video_generation/{task_id}` for polling. Your service must support these routes and the MiniMax-H3 payload. Choose one of the following setups. The prompts keep the token out of shell history.
+
+**PowerShell**
+
+```powershell
+$env:VEM_API_BASE_URL = Read-Host 'Your HTTPS API prefix'
+$secret = Read-Host 'Your API token' -AsSecureString
+$env:VEM_API_TOKEN = [System.Net.NetworkCredential]::new('', $secret).Password
+Remove-Variable secret
+```
+
+**Bash**
+
+```bash
+read -r -p 'Your HTTPS API prefix: ' VEM_API_BASE_URL
+read -r -s -p 'Your API token: ' VEM_API_TOKEN
+printf '\n'
+export VEM_API_BASE_URL VEM_API_TOKEN
+```
+
+After rendering a capture, replace `out/area` below with its directory. Run this command only when ready to submit a paid task.
+
+```sh
+python scripts/aerial_generate.py out/area --prompt "Render daylight aerial footage following the reference camera."
+```
+
+Use the same account, API prefix and capture directory to resume an existing task. Keep the local receipt until completion. The script reads process environment variables directly. It does not load a dotenv file. Keep credentials, response files and logs out of version control. When finished, close the terminal session or unset both variables.
 
 ## Evaluation and gallery
 
 See [reproduction notes](doc/vem-letter/REPRODUCE.md) for the two evaluation protocols. Media and generated artifacts live outside this source snapshot. The evaluation scripts require the archived experiments and the gallery builder expects the full local media tree. The standalone display site already contains its compiled assets and needs no Python or API credentials.
 
-The gallery, manuscript and atlas share [one matched pair per route](scripts/vem_pairs.json) for Cologne, Paris, Sydney, Liège and Brussels. Older runs, the Eiffel orbit and the Luxembourg platform walk remain in the media archive. The corrected Cologne pullback retains both towers.
+The paper reports [three matched aerial pairs](scripts/vem_pairs.json) in Cologne, Paris and Sydney. The gallery and atlas also show street routes in Liège and Brussels. Older runs, the Eiffel orbit and the Luxembourg platform walk remain in the media archive. The corrected Cologne pullback retains both towers.
 
 ## Upstream and credits
 

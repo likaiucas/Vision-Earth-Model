@@ -1,4 +1,4 @@
-"""Submit or resume one QuickRouter video task for a validated aerial capture."""
+"""Submit or resume one video task using a user-configured H3 endpoint for a validated aerial capture."""
 
 import argparse
 import base64
@@ -10,12 +10,29 @@ import shutil
 import tempfile
 import time
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
 
 from aerial_render import sha256
 
 
-API_HOSTS = ("api.quickrouter.cc", "api.quickrouter.ai", "api.quickrouter.us")
+def api_settings():
+    """Read a provider-specific API prefix and bearer token from the local process."""
+    base = os.environ.get("VEM_API_BASE_URL", "").strip()
+    token = os.environ.get("VEM_API_TOKEN", "").strip()
+    if not base or not token:
+        raise ValueError("Set VEM_API_BASE_URL and VEM_API_TOKEN in your local environment.")
+    try:
+        parsed = urlsplit(base)
+        if (parsed.scheme != "https" or not parsed.hostname or parsed.username is not None
+                or parsed.port == 0 or any(c in base for c in "?#\\\\")
+                or any(ord(c) <= 32 or ord(c) == 127 for c in base)):
+            raise ValueError
+    except ValueError:
+        raise ValueError("VEM_API_BASE_URL must be an HTTPS API prefix without credentials, query or fragment.") from None
+    if not token.isascii() or not token.isprintable() or " " in token:
+        raise ValueError("VEM_API_TOKEN must be the token alone, without a Bearer prefix.")
+    return base.rstrip("/"), token
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -40,7 +57,6 @@ def main():
     cli.add_argument("--reference-image", type=Path, action="append", default=[])
     cli.add_argument("--ratio", default="adaptive",
                      choices=("adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"))
-    cli.add_argument("--api-host", choices=API_HOSTS, default=API_HOSTS[0])
     cli.add_argument("--verified-task-id", help="only for a task already verified against this exact input")
     cli.add_argument("--accept-degraded", action="store_true", help="submit despite recorded geometry errors")
     args = cli.parse_args()
@@ -50,10 +66,10 @@ def main():
     fingerprint = sha256(reference)
     if fingerprint != manifest["reference_sha256"]:
         cli.error("Reference video does not match the capture manifest")
-    token = os.environ.get("QUICKROUTER_API_KEY")
-    if not token:
-        cli.error("Set QUICKROUTER_API_KEY")
-    api = f"https://{args.api_host}/minimax/v2"
+    try:
+        api, token = api_settings()
+    except ValueError as error:
+        cli.error(str(error))
 
     def request(path, payload=None):
         headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
