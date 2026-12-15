@@ -1,5 +1,6 @@
 """Build a self-contained GitHub Pages site. Export media only, never API logs."""
 import argparse
+import csv
 import hashlib
 import json
 import shutil
@@ -71,10 +72,14 @@ def build():
             files.append(entry)
     sites=[]
     pairs=load_pairs()
+    with (REG/'grsl/paired/summary.csv').open(newline='') as stream:
+        scores={(r['site'],r['condition']):round(float(r['adjusted_cps'])*100,2)
+                for r in csv.DictReader(stream)}
     for key,(label,place,motion,coords) in LOCATIONS.items():
         site=dict(key=key,label=label,place=place,motion=motion,coords=coords)
         if key in pairs:
             site['pair']={role:table[p] for role,p in pairs[key].items()}
+            site['scores']={role:scores[key,role] for role in ('without','with')}
             for role in ('proxy','with','without'):
                 entry=files[site['pair'][role]]
                 cap=cv.VideoCapture(str(ROOT/entry['path']))

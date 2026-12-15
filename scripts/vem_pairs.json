@@ -73,12 +73,12 @@
   },
   "brussels": {
     "proxy": {
-      "path": "street-tours/brussels-atomium/photo-reference/matched-h3-wide/reference.mp4",
-      "sha256": "c00f23a62f98c6b6c5d9fb5ac8a6136edb81bd5e85d722beebe682b743791afe"
+      "path": "street-tours/brussels-atomium/proxy-only-20261216-retry/reference.mp4",
+      "sha256": "ddd5905ba4ce4a2d15d39d6ab8bb60ac8a9d487d331c320a4cc2f007ef48670d"
     },
     "without": {
-      "path": "street-tours/brussels-atomium/photo-reference/matched-h3-wide/realistic-native.mp4",
-      "sha256": "a5df8422f0f312037bb5551121723828f3edec09c4684a5fb4e7632428b68791"
+      "path": "street-tours/brussels-atomium/proxy-only-20261216-retry/realistic.mp4",
+      "sha256": "47ea0d1d26fb780e724acaf0360596b8fd9ebde20f424aab8a8feb101ae1674e"
     },
     "with": {
       "path": "regional-landmarks/photo-pairs/brussels/realistic.mp4",
@@ -87,6 +87,10 @@
     "photo": {
       "path": "street-tours/brussels-atomium/photo-reference/matched-h3/facade-reference.jpg",
       "sha256": "ed55d32c1f93a3feb3ff3fa5cd44b90c194f611292839ceb42ec1eee05c9f87d"
+    },
+    "proxy_with": {
+      "path": "street-tours/brussels-atomium/photo-reference/matched-h3-wide/reference.mp4",
+      "sha256": "c00f23a62f98c6b6c5d9fb5ac8a6136edb81bd5e85d722beebe682b743791afe"
     }
   }
 }

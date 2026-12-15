@@ -1,6 +1,6 @@
 # Vision Earth Model · Matched video comparisons
 
-The paper, visual atlas and [project gallery](https://likaiucas.github.io/vem-project/#references) share one selection in `scripts/vem_pairs.json`. Each site has one proxy, one output without a photo, one output with a photo and the photo actually submitted. The four file hashes identify the inputs and results even if filenames repeat. The published gallery manifest maps original paths to media URLs.
+The paper, visual atlas and [project gallery](https://likaiucas.github.io/vem-project/#references) share one selection in `scripts/vem_pairs.json`. Each site has one camera sequence, one output without a photo, one output with a photo and the photo actually submitted. Four pairs use one byte-identical proxy file. Brussels uses two encodings of the same rendered frames. Each file has its own path and SHA-256 digest. The published gallery manifest maps original paths to media URLs.
 
 | Site | Retained sequence | Role of the photo |
 | --- | --- | --- |
@@ -8,7 +8,9 @@ The paper, visual atlas and [project gallery](https://likaiucas.github.io/vem-pr
 | Arc de Triomphe | Original nadir pass | IGN overhead image of the junction |
 | Sydney Opera House | Expanded harbour traverse | Tiles and podium, viewed from the opposite side |
 | Liège B3 | Cycling | Façade materials from another angle |
-| Brussels Atomium | Wide drive | Surface detail from a portrait photograph |
+| Brussels Atomium | Driving, video-only rerun | Surface detail from a portrait photograph |
+
+For Brussels, the original video-only rerun was selected after checking an earlier output in which the oncoming car exited too soon. The revised prompt names the camera motion and passing times. The displayed proxy is `proxy` (video-only input). The photo run uses `proxy_with`. For each of the 120 decoded frames in each stream, we find the closest frame among the 60 original 12 Hz tour frames by absolute pixel differences on a 160 × 90 BGR grid. Both match frame floor(i/2) throughout, using zero-based indices. Each output is scored against its own submitted encoding. The translation check uses `proxy` once per route. This selection and the different prompts preclude a causal interpretation.
 
 The Eiffel runs used different proxy files. The Luxembourg platform walk lacks a completed video-only output. Earlier Arc, Sydney and Brussels alternatives remain in the download archive. Single-image requests are outside the video comparison.
 
@@ -17,7 +19,7 @@ The Eiffel runs used different proxy files. The Luxembourg platform walk lacks a
 The public source tree omits private API receipts, generated media, weights and evaluation rasters. The complete workspace additionally contains the original captures, generation records and cached IGN imagery. No generation request is required. Use Python 3.11 or later with OpenCV, NumPy, PyTorch, torchvision, LPIPS, Pillow, ReportLab and PyMuPDF. The LaTeX build uses IEEEtran and Tectonic. LPIPS can fetch weights on first use.
 
 1. Run `python scripts/grsl_paired.py` to verify source hashes and completed receipts and compute frame scores. The output directory is `regional-landmarks/grsl/paired`. For archives prepared before image inputs were supported, the image list is absent in the video-only record. A recorded photo must have the exact approved digest. Task identifiers are checked against available query receipts. Never publish the receipts.
-2. Run `python scripts/grsl_real_control.py` for the two-epoch shift control. It uses the same Arc camera and the two historical mosaics. Run `python scripts/grsl_plot.py` and `python scripts/grsl_figures.py`. The latter writes 75 video samples, five submitted photos, seven stills and six orthophoto crops under `doc/vem-letter/paired-tiff`. It also generates four 600 dpi plates and the five-page atlas. The source CSV records the frame indices and original file hashes. Use `--reuse` only with the matching TIFF masters.
+2. Run `python scripts/grsl_real_control.py` for the two-epoch shift control. It uses the same Arc camera and the two historical mosaics. Run `python scripts/grsl_plot.py` and `python scripts/grsl_figures.py`. The latter writes 80 video samples (including five from the second Brussels encoding), five submitted photos, seven stills and six orthophoto crops under `doc/vem-letter/paired-tiff`. It also generates four 600 dpi plates and the five-page atlas. The source CSV records the frame indices and original file hashes. Use `--reuse` only with the matching TIFF masters.
 3. Compile `doc/vem-letter/main.tex` alongside its figures. Run `python scripts/vem_pages.py` from the repository root and then `python scripts/verify_vem_pairs.py` to check website assets, source pixels, frame indices, paper scores and exported PDFs.
 4. The earlier six-video scripts and files outside the paired output directory document exploratory experiments. They are not the reported paired comparison.
 

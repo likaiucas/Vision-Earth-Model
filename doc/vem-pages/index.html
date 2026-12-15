@@ -20,18 +20,20 @@
 <a class="atlas" href="atlas-screen.pdf">Visual atlas &nbsp; ↗</a></div>
 <section id="references">
 <div id="places" class="places" aria-label="Choose a location"></div>
-<div class="line"><div><h2 id="title"></h2><p id="details"></p></div><span class="tag">Same proxy · MiniMax H3</span></div>
+<div class="line"><div><h2 id="title"></h2><p id="details"></p></div><span class="tag">Same camera path · MiniMax H3</span></div>
 <div class="pair">
-<figure><video muted playsinline preload="metadata" id="without" aria-label="H3 without photo"></video><figcaption>Without photo</figcaption><a id="save-without" download>Original ↓</a></figure>
-<figure><video muted playsinline preload="metadata" id="with" aria-label="H3 with photo"></video><figcaption>With photo</figcaption><a id="save-with" download>Original ↓</a></figure>
+<figure><video muted playsinline preload="metadata" id="without" aria-label="H3 without photo"></video><figcaption>Without photo <span id="score-without"></span></figcaption><a id="save-without" download>Original ↓</a></figure>
+<figure><video muted playsinline preload="metadata" id="with" aria-label="H3 with photo"></video><figcaption>With photo <span id="score-with"></span></figcaption><a id="save-with" download>Original ↓</a></figure>
 </div>
 <div class="controller"><button id="play">▶ Play</button><input id="seek" type="range" min="0" max="119" step="1" value="60" aria-label="Seek all videos"><output id="time">2.50 / 5 s</output><button id="loop" aria-pressed="true">Loop</button></div>
 <div class="pair inputs">
-<figure><video muted playsinline preload="metadata" id="proxy" aria-label="Proxy used in both runs"></video><figcaption>Earth Proxy <span>Both runs</span></figcaption><a id="save-proxy" download>Original ↓</a></figure>
+<figure><video muted playsinline preload="metadata" id="proxy" aria-label="Earth Proxy input"></video><figcaption>Earth Proxy <span id="proxy-label"></span></figcaption><a id="save-proxy" download>Original ↓</a></figure>
 <a id="photo" target="_blank" rel="noopener"><figure><img id="photo-img" alt=""><figcaption>Photo input ↗ <span>Right run only</span></figcaption></figure></a>
 </div>
 <p id="note"></p>
-<p>Both outputs use the same proxy file. The photo guides appearance and may show a different angle. Prompts and sampling can vary. Playback covers the first five seconds.</p>
+<p id="scores"></p>
+<p id="encodings" hidden>The two inputs encode the same 120 frames differently. The player shows the video-only input. <a id="proxy_with" download>Download the photo run’s proxy ↓</a></p>
+<p>The photo guides appearance and may show a different angle. Prompts and sampling can vary. Playback covers the first five seconds.</p>
 </section>
 <section id="images"><div class="tag">02 &nbsp; / &nbsp; Single images</div><h2>From map to still</h2>
 <p>Open either image to inspect its original resolution. These early tests are separate from the video evaluation.</p>

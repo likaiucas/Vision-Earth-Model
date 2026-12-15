@@ -4,7 +4,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 import cv2 as cv
-from vem_pairs import load_pairs,ROOT
+from vem_pairs import load_pairs,ROOT,proxy_role
 from grsl_controls import read,score
 
 OUT=ROOT/'regional-landmarks/grsl/paired'
@@ -27,9 +27,11 @@ def measure(item):
             raw,adj=score(proxy[n],np.roll(proxy[n],dx,axis=1))
             offsets.append(dict(site=key,frame=n,dx=dx,raw=raw,adjusted=adj))
     for role in ('without','with'):
+        reference=paths[proxy_role(paths,role)]
+        submitted=proxy if reference==paths['proxy'] else read(reference)
         video=read(paths[role])
         rows=[]
-        for n,a in enumerate(proxy):
+        for n,a in enumerate(submitted):
             raw,adjusted=score(a,video[n])
             reverse=score(a,video[119-n])[1]
             control=(raw-adjusted)/(1-adjusted)

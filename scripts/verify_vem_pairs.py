@@ -27,7 +27,7 @@ def verify():
     assert len(summary)==2*len(KEYS)
     text=(paper/'main.tex').read_text(encoding='utf8')
     for key in KEYS:
-        assert set(selected[key])==set(ROLES)
+        assert set(selected[key])==set(pairs[key])
         for role,path in pairs[key].items():
             entry=manifest['files'][selected[key][role]]
             assert entry['site']==key and entry['path']==path.relative_to(ROOT).as_posix()
@@ -44,7 +44,7 @@ def verify():
                 ok,img=v.read()
                 assert ok and np.array_equal(img,cv.imread(str(tiff/r['file'])))
             v.release()
-            if role=='proxy':
+            if role in ('proxy','proxy_with'):
                 continue
             result,=[r for r in summary if r['site']==key and r['condition']==role]
             stream=rows(data/f'{key}-{role}.csv')
@@ -52,6 +52,8 @@ def verify():
             cols=['raw','control','adjusted_cps','reverse']
             values=[mean(float(r[k]) for r in stream) for k in cols]
             assert all(math.isclose(float(result[k]),x) for k,x in zip(cols,values))
+            site=next(s for s in manifest['sites'] if s['key']==key)
+            assert site['scores'][role]==round(100*values[2],2)
             values.append(values[2]-values[3])
             assert ' & '.join(f'{v*100:.2f}' for v in values) in text
         print(key,'OK')

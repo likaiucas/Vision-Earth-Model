@@ -9,6 +9,40 @@ KEYS = ('cologne','arc','sydney','liege','brussels')
 ROLES = ('proxy','without','with','photo')
 
 
+def proxy_role(paths, condition):
+    return 'proxy_with' if condition=='with' and 'proxy_with' in paths else 'proxy'
+
+
+def check_brussels_frames(paths):
+    """Both 24 Hz encodes must map to the same 60 source frames, twice each."""
+    import cv2 as cv
+    import numpy as np
+    def samples(path, fps):
+        cap=cv.VideoCapture(str(path))
+        frames=[]
+        try:
+            if abs(cap.get(cv.CAP_PROP_FPS)-fps)>.001:
+                raise ValueError(f'Unexpected frame rate: {path}')
+            while True:
+                ok, image=cap.read()
+                if not ok:
+                    break
+                if image.shape[:2] != (360,640):
+                    raise ValueError(f'Unexpected resolution: {path}')
+                frames.append(cv.resize(image,(160,90),interpolation=cv.INTER_AREA))
+        finally:
+            cap.release()
+        if len(frames)!=fps*5:
+            raise ValueError(f'Wrong number of frames: {path}')
+        return frames
+    source=samples(ROOT/'street-tours/brussels-atomium/tour/street-tour.mp4',12)
+    for role in ('proxy','proxy_with'):
+        for i,frame in enumerate(samples(paths[role],24)):
+            nearest=np.argmin([cv.norm(frame,f,cv.NORM_L1) for f in source])
+            if nearest!=i//2:
+                raise ValueError(f'Brussels {role} frame {i} matches source {nearest}')
+
+
 def digest(p):
     with p.open('rb') as f:
         return hashlib.file_digest(f,'sha256').hexdigest()
@@ -21,14 +55,17 @@ def load_pairs(receipts=True):
     pairs = {}
     seen = set()
     for key, items in doc.items():
-        if set(items) != set(ROLES):
+        roles=ROLES+('proxy_with',) if key=='brussels' else ROLES
+        if set(items) != set(roles):
             raise ValueError(f'{key}: incomplete pair')
         paths = {}
-        for role in ROLES:
+        for role in roles:
             path = ROOT/items[role]['path']
             if not path.resolve().is_relative_to(ROOT) or digest(path) != items[role]['sha256']:
                 raise ValueError(f'{key}: wrong {role} file')
             paths[role] = path
+        if key=='brussels':
+            check_brussels_frames(paths)
         if paths['with'].samefile(paths['without']) or items['with']['sha256']==items['without']['sha256']:
             raise ValueError(f'{key}: duplicate output')
         if receipts:
@@ -37,7 +74,8 @@ def load_pairs(receipts=True):
                 record = json.loads((folder/'generation.json').read_text(encoding='utf-8'))
                 photos = record.get('reference_images', [])
                 expected = [items['photo']['sha256']] if role=='with' else []
-                if (record['state']!='complete' or record['reference_sha256'] != items['proxy']['sha256']
+                if (record['state']!='complete' or record['reference_sha256'] != items[proxy_role(paths,role)]['sha256']
+                        or record.get('output_sha256',items[role]['sha256'])!=items[role]['sha256']
                         or [p['sha256'] for p in photos] != expected or record['task_id'] in seen):
                     raise ValueError(f'{key}: inconsistent {role} submission')
                 seen.add(record['task_id'])

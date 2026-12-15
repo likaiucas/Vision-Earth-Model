@@ -70,7 +70,7 @@ const notes={
   arc:'Arc de Triomphe · The IGN orthophoto is a single overhead view. Follow the position of the roundabout as the camera moves.',
   sydney:'Sydney Opera House · The photo shows the opposite side of Bennelong Point. It supplies cues for the shell tiles and podium.',
   liege:'B3 Cultural Centre · The façade detail shows exterior finishes from a different angle than the approaching cyclist.',
-  brussels:'Atomium · The still is a portrait view through the trees. Both videos use the wide driving sequence.'
+  brussels:'Atomium · The video-only rerun specifies the timing of the camera pullback and passing car. The oncoming car exits at 4.67 s in the proxy, 4.46 s without a photo and 4.38 s with one.'
 };
 function choose(site){
   resetMain();
@@ -86,6 +86,17 @@ function choose(site){
   $('photo').href=image.url;$('photo-img').src=image.url;
   $('photo-img').alt=site.label+' — submitted photo';
   $('note').textContent=notes[site.key];
+  for(const role of ['without','with']){
+    $('score-'+role).textContent='CPS '+site.scores[role].toFixed(2);
+  }
+  $('scores').textContent='Adjusted CPS × 100 · Without photo '+site.scores.without.toFixed(2)+' · With photo '+site.scores.with.toFixed(2)+'. Higher values indicate closer contour agreement.';
+  const separate=site.pair.proxy_with!==undefined;
+  $('proxy-label').textContent=separate?'Without photo':'Both runs';
+  $('encodings').hidden=!separate;
+  if(separate){
+    $('proxy_with').href=files[site.pair.proxy_with].url;
+    $('proxy_with').download=site.key+'-with-photo-proxy.mp4';
+  }else $('proxy_with').removeAttribute('href');
 }
 for(const site of sites){
   node('option',$('site'),site.label).value=site.key;

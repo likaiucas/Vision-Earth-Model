@@ -78,7 +78,7 @@ def extract():
     pairs=load_pairs()
     for key, paths in pairs.items():
         record(key,'photo',0,paths['photo'],cv.imread(str(paths['photo'])),'submitted photograph')
-        for role in ['proxy','without','with']:
+        for role in (r for r in paths if r!='photo'):
             path=paths[role]
             video = cv.VideoCapture(str(path))
             assert abs(video.get(cv.CAP_PROP_FPS)-24)<.001, path
@@ -133,7 +133,7 @@ def tile(c,path,x,y,w,h,full=False):
 def print_figures():
     c=Canvas(str(FIG/'sequences.pdf'),pagesize=(512,391),invariant=True)
     c.setTitle('Five matched observations at 2.5 seconds')
-    for j,text in enumerate(['Shared Earth Proxy','Without photo','With photo','Submitted photo']):
+    for j,text in enumerate(['Earth Proxy','Without photo','With photo','Submitted photo']):
         label(c,80+j*108,374,107,17,text,8.7,TEAL if j==2 else NAVY,WHITE)
     for i,key in enumerate(KEYS):
         y=300-i*75
@@ -207,7 +207,7 @@ NOTES={
     'arc':'One overhead view supplies road and roof materials.',
     'sydney':'Opposite shore. Use the tiles and podium as visual cues.',
     'liege':'Exterior finishes from a different side of the building.',
-    'brussels':'Portrait view through trees. Both videos use the wide shot.'
+    'brussels':'Same rendered frames, different encodes. Left shows the video-only input.'
 }
 
 
@@ -230,7 +230,7 @@ def atlas():
             label(c,20,y,46,126,f'{n/24:.1f} s',10)
             for j,role in enumerate(('proxy','without','with')):
                 tile(c,frame(key,role,n),68+j*211,y,209,126,True)
-        label(c,20,31,680,19,'MiniMax-H3    /    Shared RGB input    /    Frame indices 12, 36, 60, 84 and 108 at 24 fps',9,WHITE,INK,align='left')
+        label(c,20,31,680,19,'MiniMax-H3    /    Same camera path    /    Frame indices 12, 36, 60, 84 and 108 at 24 fps',9,WHITE,INK,align='left')
         label(c,20,12,680,16,'Map data © OpenStreetMap contributors   /   OSM2World   ·   Synthetic outputs may depart from the mapped scene.',8.5,WHITE,MUTED,'R','left')
         c.showPage()
     c.save()
