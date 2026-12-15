@@ -145,9 +145,12 @@ def build():
     data=dict(files=files,sites=sites,stills=[dict(key=k,model=m,pair=[table[a],table[b]]) for k,m,a,b in stills])
     (OUT/'gallery.js').write_text('window.VEM='+json.dumps(data,ensure_ascii=False)+';',encoding='utf-8')
     (OUT/'manifest.json').write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
-    for f in ['index.html','style.css','app.js']:
-        if (SITE/f).exists():
+    html=(SITE/'index.html').read_text(encoding='utf-8')
+    for f in ['style.css','app.js','gallery.js']:
+        if f!='gallery.js':
             shutil.copyfile(SITE/f,OUT/f)
+        html=html.replace(f'"{f}"',f'"{f}?v={digest(OUT/f)[:12]}"')
+    (OUT/'index.html').write_text(html,encoding='utf-8')
     for f in ['main.pdf','atlas-screen.pdf']:
         shutil.copyfile(DOC/f,OUT/f)
     wanted={e[k] for e in files for k in ('url','poster') if k in e}
