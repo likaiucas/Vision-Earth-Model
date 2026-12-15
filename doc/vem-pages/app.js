@@ -63,7 +63,7 @@ function condition(version){
   const count=version.photos.length;
   return count ? (count===1?'With photo':'With photos') : 'No photo';
 }
-function choose(site,index=0){
+function choose(site,index=Math.max(0,site.versions.findIndex(v=>v.photos.length))){
   resetMain();
   const version=site.versions[index];
   $('title').textContent=site.label;
@@ -74,38 +74,45 @@ function choose(site,index=0){
     const b=node('button',$('runs'),v.label+' · '+condition(v));b.setAttribute('aria-pressed',index===i);b.onclick=()=>choose(site,i);
   });
   $('condition').textContent=condition(version);
-  const guided=site.versions.some(v=>v.photos.length);
-  $('compare').href=guided?'#ref-'+site.key:'#references';
-  $('compare').textContent=!guided?'Explore five videos made with reference photos ↓':
+  const matches=site.versions.filter(v=>v.photos.length);
+  const guided=matches.find(v=>sameInput(v,version))||matches[0];
+  $('compare').href=guided?'#'+studyId(site,guided):'#references';
+  $('compare').textContent=!guided?'Explore the photo study ↓':
+    !sameInput(guided,version)?'View '+guided.label+' with a reference photo (different proxy) ↓':
     site.key==='luxembourg'?'View the platform and train photos ↓':'Compare H3 with and without photos ↓';
+  $('main-grid').classList.toggle('study-grid',!!version.photos.length);
+  $('main-photos').hidden=!version.photos.length;
+  renderPhotos($('main-photos'),site,version);
   version.pair.forEach((id,i)=>{
     const item=files[id],v=videos[i];v.poster=item.poster;v.src=item.url;v.load();
-    $('a'+i).href=item.url;$('a'+i).download=site.key+'-'+version.label+'-'+item.name;
+    $('a'+i).href=item.url;$('a'+i).download=[site.key,version.label,condition(version),item.name].join('-');
   });
   const notes={
     cologne:'Corrected pullback · Both spires and the supporting towers are visible. The original H3 input and output are paired here. The early incomplete still is retained only in the archive.',
     liege:'Street view · Follow the cyclist approaching the B3 Cultural Centre. The photo-guided run uses a close view of the façade.',
-    brussels:'Street view · Follow the blue car toward the Atomium. The wide run uses a revised proxy. The photo-guided run returned a portrait video.',
+    brussels:'Street view · Follow the blue car toward the Atomium. The earlier portrait result retains its original framing.',
     luxembourg:'Street view · A passenger walks along the platform as a train approaches on the left.',
-    sydney:'Aerial view · Both runs use the proxy without an external photograph. Run B expands harbour coverage.',
-    arc:'Aerial view · Run A uses the proxy alone. Run B adds an IGN orthophoto for surface appearance.',
-    eiffel:'Aerial view · Compare the position of the Seine. Run B includes a historical photograph for materials.'
+    sydney:'Aerial view · Run B expands harbour coverage. Follow the white shells and sandstone podium past Bennelong Point.',
+    arc:'Aerial view · Look for changes in the radial avenues around the arch. The photo runs use an IGN orthophoto.',
+    eiffel:'Aerial view · Compare the position of the Seine and the angle of the bridge throughout the orbit.'
   };
   $('note').textContent=notes[site.key];
 }
 sites.forEach(site=>{
   const b=node('button',$('places'));b.dataset.key=site.key;b.title=site.label;
-  const im=node('img',b);im.alt='';im.src=files[site.versions[0].pair[1]].poster;
+  const featured=site.versions.find(v=>v.photos.length)||site.versions[0];
+  const im=node('img',b);im.alt='';im.src=files[featured.pair[1]].poster;
   node('b',b,site.key==='arc'?'Arc de Triomphe':site.key==='eiffel'?'Eiffel Tower':site.place.split(',')[0]);
   b.onclick=()=>choose(site);
   node('option',$('site'),site.label).value=site.key;
 });
-choose(sites[0]);
 const observations={
+  cologne:['Cologne Cathedral · 2020','Check the twin spires, station roof and river as the camera pulls back.'],
+  sydney:['Sydney Opera House','Track the shells against the shoreline throughout the traverse.'],
   arc:['IGN orthophoto','Compare the radial avenues and the shape of the central island.'],
   eiffel:['Paris aerial view · 2005','Track the Seine and the angle of the bridge as the camera orbits.'],
   liege:['B3 façade','Compare the window pattern and building materials behind the cyclist.'],
-  brussels:['Atomium street view','The photo-guided output is shown in its original portrait format. Check the scale of the spheres relative to the car.'],
+  brussels:['Atomium street view','Compare the size of the spheres relative to the car. The original framing of each output is preserved.'],
   luxembourg:['Station platform','CFL train','No completed H3 run without photos is available. The left clip is the input animation.']
 };
 function original(parent,item,label){
@@ -113,14 +120,32 @@ function original(parent,item,label){
   a.href=item.url;a.target='_blank';a.rel='noopener';
   return a;
 }
-for(const site of sites){
-  const guided=site.versions.find(v=>v.photos.length);
-  if(!guided)continue;
-  const base=site.versions.find(v=>v.baseline),input=files[guided.pair[0]];
-  const section=node('article',$('studies'));section.id='ref-'+site.key;
-  node('a',$('ref-links'),site.label).href='#'+section.id;
+function sameInput(a,b){
+  return files[a.pair[0]].sha256===files[b.pair[0]].sha256;
+}
+function studyId(site,guided){
+  const i=site.versions.filter(v=>v.photos.length).indexOf(guided);
+  return 'ref-'+site.key+(i?'-'+(i+1):'');
+}
+function renderPhotos(container,site,version){
+  container.replaceChildren();
+  version.photos.forEach((id,i)=>{
+    const label=observations[site.key][i];
+    const a=original(container,files[id],''),im=node('img',a);
+    a.title='Open the original reference photo';
+    im.loading=container.id==='main-photos'?'eager':'lazy';
+    im.src=files[id].url;im.alt=label;
+    node('span',a,label+' ↗');
+  });
+}
+choose(sites[0]);
+for(const site of sites)for(const guided of site.versions.filter(v=>v.photos.length)){
+  const base=site.versions.find(v=>v.baseline&&sameInput(v,guided))||site.versions.find(v=>v.baseline);
+  const input=files[guided.pair[0]];
+  const section=node('article',$('studies'));section.id=studyId(site,guided);
+  if(section.id==='ref-'+site.key)node('a',$('ref-links'),site.label).href='#'+section.id;
   const head=node('div',section);head.className='still-title';
-  node('h3',head,site.label);node('small',head,site.place+' / '+site.motion);
+  node('h3',head,site.label+' · '+guided.label);node('small',head,site.place+' / '+site.motion);
   const grid=node('div',section);grid.className='study-grid';
   const clips=[base?files[base.pair[1]]:input,files[guided.pair[1]]].map((item,i)=>{
     const fig=node('figure',grid),v=node('video',fig);
@@ -128,16 +153,12 @@ for(const site of sites){
     v.muted=true;v.playsInline=true;v.preload='none';v.poster=item.poster;v.src=item.url;
     v.setAttribute('aria-label',site.label+' — '+label);
     node('figcaption',fig,label);
-    const a=node('a',fig,'Original ↓');a.href=item.url;a.download=site.key+'-'+(i?'with-photos':base?'no-photo':'proxy')+'.mp4';
+    const a=node('a',fig,'Original ↓');a.href=item.url;a.download=section.id+'-'+(i?'with-photos':base?'no-photo':'proxy')+'.mp4';
     return v;
   });
   const aside=node('div',grid);aside.className='photos';
   const labels=observations[site.key];
-  guided.photos.forEach((id,i)=>{
-    const a=original(aside,files[id],''),im=node('img',a);
-    im.src=files[id].url;im.loading='lazy';im.alt=labels[i];
-    node('span',a,labels[i]+' ↗');
-  });
+  renderPhotos(aside,site,guided);
   const controls=$('video').querySelector('.controller').cloneNode(true);
   controls.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
   section.append(controls);
@@ -155,6 +176,13 @@ for(const site of sites){
     note.append(' · ');
   }
   note.append(labels.at(-1));
+  if(site.key==='cologne'){
+    note.append(' Photo © Raimond Spekking / ');
+    node('a',note,'CC BY-SA 4.0').href='https://creativecommons.org/licenses/by-sa/4.0/';
+    note.append(' via ');
+    node('a',note,'Wikimedia Commons').href='https://commons.wikimedia.org/wiki/File:Kölner_Dom,_Domplatte_-_Luftaufnahme-0256.jpg';
+    note.append(' (resized).');
+  }
 }
 stills.forEach(({key,model,pair})=>{
   const line=node('div',$('stills'));line.className='still-title';
@@ -192,6 +220,7 @@ $('prev').onclick=()=>{page--;list();$('archive').scrollIntoView()};
 $('next').onclick=()=>{page++;list();$('archive').scrollIntoView()};
 list();
 const sources=[
+  ['Cologne Cathedral','© Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons) · resized','Kölner_Dom,_Domplatte_-_Luftaufnahme-0256.jpg'],
   ['Paris orthophotos','IGN France','https://geoservices.ign.fr/'],
   ['Eiffel Tower','NateBW · CC BY-SA 2.0','Aerial_photograph_of_Eiffel_Tower_and_Front_de_Seine,_Paris_2005.jpg'],
   ['Sydney Opera House','Dietmar Rabich · CC BY-SA 4.0','Sydney_(AU),_Opera_House_--_2019_--_2896.jpg'],

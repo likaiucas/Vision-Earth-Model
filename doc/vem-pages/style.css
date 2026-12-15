@@ -50,10 +50,13 @@ figure a[download]{left:auto;right:10px;top:auto;bottom:10px;pointer-events:auto
 #studies article+article{border-top:1px solid var(--line)}
 .study-grid{display:grid;grid-template-columns:2fr 2fr 1fr;gap:8px}
 .study-grid figure{width:100%;min-width:0}
-.photos{display:grid;grid-auto-rows:minmax(0,1fr);gap:6px;min-height:0;height:0;min-height:100%}
+.photos{display:grid;grid-auto-rows:minmax(0,1fr);gap:6px;height:0;min-height:100%}
+.photos[hidden]{display:none}
+#main-photos{position:relative}
+#main-photos:before{content:"Photo input";position:absolute;top:10px;left:10px;padding:4px 8px;background:#091e23df;color:white;border-radius:4px;font-size:12px;font-weight:600;pointer-events:none}
 .photos a{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0;background:#eaf0ec;border-radius:8px;overflow:hidden;font-size:12px;font-weight:600;padding:5px}
 .photos img{object-fit:contain;width:100%;min-height:0;flex:1}
-#studies .controller{width:calc(80% - 5px)}
+#studies .controller,#main-grid.study-grid+.controller{width:calc(80% - 5px)}
 video{cursor:pointer}
 .still-title{margin:26px 0 9px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .still-title small{color:var(--muted)}
@@ -73,7 +76,8 @@ footer{padding-bottom:60px}footer p,details{margin-top:12px}summary{cursor:point
   .photos{grid-column:1/-1;height:auto;min-height:0;display:flex}
   .photos a{flex-direction:row;flex:1;gap:8px}
   .photos img{height:70px;max-width:110px;min-width:0}
-  #studies .controller{width:100%}
+  #studies .controller,#main-grid.study-grid+.controller{width:100%}
+  #main-photos:before{display:none}
 }
 @media(max-width:650px){
   #references{margin-top:36px}

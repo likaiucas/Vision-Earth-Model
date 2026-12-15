@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vision Earth Model · Project gallery</title>
 <meta name="description" content="Explore map-based aerial and street observations alongside generated video and stills from seven landmarks.">
-<link rel="stylesheet" href="style.css?v=photos1">
-<script defer src="gallery.js?v=photos1"></script><script defer src="app.js?v=photos1"></script>
+<link rel="stylesheet" href="style.css?v=photos2">
+<script defer src="gallery.js?v=photos2"></script><script defer src="app.js?v=photos2"></script>
 </head>
 <body>
 <header><div class="wrap bar">
@@ -21,19 +21,19 @@
 <section id="video">
 <div id="places" class="places" aria-label="Choose a location"></div>
 <div class="line"><div><h2 id="title"></h2><p id="details"></p></div><div id="runs" class="toggles"></div></div>
-<div class="pair">
+<div class="pair" id="main-grid">
 <figure><video muted playsinline preload="metadata" id="proxy" aria-label="Earth Proxy video"></video><figcaption>Earth Proxy <span>Input</span></figcaption><a id="a0" download>Original ↓</a></figure>
 <figure><video muted playsinline preload="metadata" id="result" aria-label="MiniMax H3 video"></video><figcaption>MiniMax H3 <span id="condition"></span></figcaption><a id="a1" download>Original ↓</a></figure>
+<aside class="photos" id="main-photos" aria-label="Photos submitted to MiniMax H3" hidden></aside>
 </div>
 <div class="controller"><button id="play">▶ Play</button><input id="seek" type="range" min="0" max="119" step="1" value="60" aria-label="Seek both videos"><output id="time">2.50 / 5 s</output><button id="loop" aria-pressed="true">Loop</button></div>
 <p id="note" role="status"></p><a id="compare" href="#references">Compare videos with and without reference photos ↓</a>
 </section>
 <section id="references"><div class="tag">02 &nbsp; / &nbsp; MiniMax H3</div>
 <h2>What changes with a reference photo?</h2>
-<p>Play each pair in sync over the first five seconds. Open a photo to see the exact file sent to H3. Prompts and camera inputs can differ between runs, so these comparisons cannot isolate the effect of the photo alone.</p>
+<p>Each pair plays in sync for five seconds. Open a reference photo to inspect the exact input. Runs marked “Same proxy” share the same video file. Prompts and random sampling can still vary.</p>
 <div id="ref-links" aria-label="Jump to a comparison"></div>
 <div id="studies"></div>
-<p>Sydney’s two completed runs both used video alone. The wider harbour coverage comes from an updated Earth Proxy.</p>
 </section>
 <section id="images"><div class="tag">03 &nbsp; / &nbsp; Single images</div><h2>From map to still</h2>
 <p>Open either image to inspect its original resolution. These early tests are separate from the video evaluation.</p>

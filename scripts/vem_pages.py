@@ -37,8 +37,11 @@ SERIES = {
                  ('Portrait',ST/'brussels-atomium/photo-reference/matched-h3')],
     'luxembourg': [('Walking',ST/'luxembourg-gare/photo-reference')]
 }
-# Match the paper's original aerial runs and the street runs with the same proxy.
-BASELINES = {'arc':'Run A', 'eiffel':'Run A', 'liege':'Original', 'brussels':'Original'}
+# A paired run reuses the original video byte for byte. Keep one copy in the archive.
+PAIRS = {
+    ('cologne','Pullback'):'cologne', ('arc','Run A'):'arc', ('eiffel','Run A'):'eiffel',
+    ('sydney','Run A'):'sydney-a', ('sydney','Run B'):'sydney-b', ('brussels','Wide'):'brussels'
+}
 
 
 def submitted_photos(folder, proxy, files, table):
@@ -94,7 +97,8 @@ def build():
                 shutil.copyfile(p,dest)
             if digest(dest)!=sha:
                 raise ValueError(dest)
-            archived=key=='cologne' and ('verified' not in src.parts or 'cologne-centre-pullback-v2' not in src.parts)
+            archived=(key=='cologne' and 'photo-pairs' not in src.parts and p.name!='cologne-dom.jpg'
+                      and ('verified' not in src.parts or 'cologne-centre-pullback-v2' not in src.parts))
             entry=dict(site=key,path=src.as_posix(),name=p.name,url=dest.relative_to(OUT).as_posix(),
                        sha256=sha,size=p.stat().st_size,kind={'mp4':'video','mkv':'data'}.get(ext[1:],'image'),
                        archived=archived)
@@ -103,13 +107,25 @@ def build():
     sites=[]
     for key,(label,place,motion,coords) in LOCATIONS.items():
         versions=[]
-        for title,p in SERIES[key]:
-            a=p/'reference.mp4'
+        candidates=[]
+        for title,original in SERIES[key]:
+            a=original/'reference.mp4'
+            pair_folder=PAIRS.get((key,title))
+            if pair_folder:
+                guided=REG/'photo-pairs'/pair_folder
+                if (guided/'realistic.mp4').exists():
+                    candidates.append((title,guided,a))
+            candidates.append((title,original,a))
+        for title,p,a in candidates:
             b=p/('realistic-native.mp4' if p.name=='matched-h3-wide' else 'eiffel-orbit-realistic.mp4' if p==EF else 'realistic.mp4')
             photos=submitted_photos(p,a,files,table)
+            if 'photo-pairs' in p.parts and not photos:
+                raise ValueError(f'No verified reference photo for {p}')
             pair=[table[a],table[b]]
             for index in pair:
                 entry=files[index]
+                if 'poster' in entry:
+                    continue
                 cap=cv.VideoCapture(str(ROOT/entry['path']))
                 assert abs(cap.get(5)-24)<.001 and cap.get(7)>=120
                 cap.set(1,60)
@@ -119,10 +135,7 @@ def build():
                 poster='media/'+entry['sha256'][:24]+'-60.jpg'
                 assert cv.imwrite(str(OUT/poster),img,[cv.IMWRITE_JPEG_QUALITY,94])
                 entry['poster']=poster
-            baseline=BASELINES.get(key)==title
-            if baseline and photos:
-                raise ValueError(f'Unexpected photo in baseline {p}')
-            versions.append(dict(label=title,pair=pair,photos=photos,baseline=baseline))
+            versions.append(dict(label=title,pair=pair,photos=photos,baseline=not photos))
         sites.append(dict(key=key,label=label,place=place,motion=motion,coords=coords,versions=versions))
     stills=[('eiffel','Gemini',EF/'eiffel-image-reference.png',EF/'gemini-eiffel.png'),
             ('eiffel','GPT',EF/'eiffel-image-reference.png',EF/'gpt-eiffel.png')]
