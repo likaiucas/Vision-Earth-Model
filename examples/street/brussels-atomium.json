@@ -1,0 +1,85 @@
+{
+  "mode": "drive",
+  "landmark": [
+    50.89494,
+    4.34154
+  ],
+  "way_id": 32764884,
+  "start_m": 348,
+  "speed_mps": 6.5,
+  "right_offset_m": 1.45,
+  "traffic": [
+    {
+      "id": "car-02",
+      "mode": "drive",
+      "color": "B64337",
+      "way_id": 32764884,
+      "start_m": 142,
+      "speed_mps": 5.8,
+      "reverse": true,
+      "right_offset_m": 1.45
+    },
+    {
+      "id": "person-02",
+      "mode": "walk",
+      "color": "A14CB5",
+      "way_id": 921472786,
+      "start_m": 39,
+      "speed_mps": 1.2
+    },
+    {
+      "id": "person-03",
+      "mode": "walk",
+      "color": "D5AB3D",
+      "way_id": 928555102,
+      "start_m": 23,
+      "speed_mps": 1.45
+    }
+  ],
+  "camera_keyframes": [
+    {
+      "progress": 0,
+      "follow_camera_m": [
+        11.2,
+        3.6,
+        1.85
+      ],
+      "look_ahead_m": 18,
+      "look_height_m": 5.8,
+      "landmark_bias": 0.18
+    },
+    {
+      "progress": 0.57,
+      "follow_camera_m": [
+        8.1,
+        1.85,
+        1.0
+      ],
+      "look_ahead_m": 14,
+      "look_height_m": 4.0,
+      "landmark_bias": 0.18
+    },
+    {
+      "progress": 0.76,
+      "follow_camera_m": [
+        10.6,
+        2.1,
+        0.4
+      ],
+      "look_ahead_m": 16,
+      "look_height_m": 4.3,
+      "landmark_bias": 0.18
+    },
+    {
+      "progress": 1,
+      "follow_camera_m": [
+        14.1,
+        4.7,
+        -0.2
+      ],
+      "look_ahead_m": 18,
+      "look_height_m": 5.4,
+      "landmark_bias": 0.23
+    }
+  ]
+}

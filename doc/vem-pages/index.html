@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vision Earth Model · Project gallery</title>
+<meta name="description" content="Explore map-based aerial and street observations alongside generated video and stills from seven landmarks.">
+<link rel="stylesheet" href="style.css">
+<script defer src="gallery.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a href="#top" class="logo" aria-label="VEM home"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><g transform="rotate(-28 16 16)"><circle cx="16" cy="16" r="14"/><ellipse cx="16" cy="16" rx="6" ry="14"/><path d="M2 16h28M5 8q11 5 22 0M5 24q11-5 22 0"/></g></svg> VEM</a>
+<nav><a href="#video">Video</a><a href="#images">Images</a><a href="#archive">Archive</a><a class="paper" href="main.pdf">Paper ↗</a></nav>
+</div></header>
+<main id="top" class="wrap">
+<div class="intro"><div><div class="tag">Geospatial simulation &nbsp; / &nbsp; Research gallery</div>
+<h1>Vision Earth Model</h1>
+<p class="subtitle">A Code-Driven World Model Grounded in an Earth Proxy</p>
+<a href="https://github.com/likaiucas/Vision-Earth-Model">Source code ↗</a></div>
+<a class="atlas" href="atlas-screen.pdf">Visual atlas &nbsp; ↗</a></div>
+<section id="video">
+<div id="places" class="places" aria-label="Choose a location"></div>
+<div class="line"><div><h2 id="title"></h2><p id="details"></p></div><div id="runs" class="toggles"></div></div>
+<div class="pair">
+<figure><video muted playsinline preload="metadata" id="proxy" aria-label="Earth Proxy video"></video><figcaption>Earth Proxy <span>Input</span></figcaption><a id="a0" download>Original ↓</a></figure>
+<figure><video muted playsinline preload="metadata" id="result" aria-label="MiniMax H3 video"></video><figcaption>MiniMax H3 <span>Generated</span></figcaption><a id="a1" download>Original ↓</a></figure>
+</div>
+<div class="controller"><button id="play">▶ Play</button><input id="seek" type="range" min="0" max="119" step="1" value="60" aria-label="Seek both videos"><output id="time">2.50 / 5 s</output><button id="loop" aria-pressed="true">Loop</button></div>
+<p id="note" role="status"></p>
+</section>
+<section id="images"><div class="tag">02 &nbsp; / &nbsp; Single images</div><h2>From map to still</h2>
+<p>Open either image to inspect its original resolution. These early tests are separate from the video evaluation.</p>
+<div id="stills"></div></section>
+<section id="archive"><div class="tag">03 &nbsp; / &nbsp; Source files</div>
+<div class="line"><h2>Media archive</h2><a href="manifest.json" download>Manifest &nbsp; ↓</a></div>
+<p>Original images, videos, depth maps and semantic labels, including earlier experiments. Files marked “Earlier Cologne render” may have incomplete tower geometry or coverage. MKV data is available for download.</p>
+<div class="tools"><select id="site" aria-label="Filter site"><option value="">All locations</option></select><select id="type" aria-label="Media format"><option value="">All media</option><option value="video">Videos · MP4</option><option value="image">Images · JPG / PNG</option><option value="data">Depth & labels · MKV</option></select><input type="search" id="search" aria-label="Search files" placeholder="Find a file or experiment"><output id="count"></output></div>
+<div id="files"></div><div class="paging"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
+</section>
+<footer><h3>Sources and attribution</h3><p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Geometry rendered with <a href="https://osm2world.org/">OSM2World</a>. Generated imagery may depart from the mapped location. Only the six Paris and Sydney runs are scored in the paper.</p>
+<details><summary>Photographs and orthophotos</summary><div id="credits"></div></details>
+</footer></main></body></html>

@@ -1,0 +1,31 @@
+{
+  "fov_y": 34,
+  "poses": [
+    {
+      "time_seconds": 0,
+      "position_lat_lon_m": [
+        -33.85812,
+        151.21255,
+        145
+      ],
+      "look_at_lat_lon_m": [
+        -33.8571,
+        151.2151,
+        21
+      ]
+    },
+    {
+      "time_seconds": 5,
+      "position_lat_lon_m": [
+        -33.85555,
+        151.21255,
+        145
+      ],
+      "look_at_lat_lon_m": [
+        -33.85673,
+        151.2151,
+        21
+      ]
+    }
+  ]
+}

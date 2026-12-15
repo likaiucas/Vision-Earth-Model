@@ -1,0 +1,51 @@
+package org.osm2world.viewer.view.debug;
+
+import static java.lang.Math.ceil;
+import static java.lang.Math.floor;
+import static org.osm2world.scene.color.Color.*;
+
+import org.osm2world.math.VectorXYZ;
+import org.osm2world.math.shapes.AxisAlignedRectangleXZ;
+import org.osm2world.output.jogl.JOGLOutput;
+import org.osm2world.scene.color.Color;
+
+/**
+ * shows the internal world coordinate grid
+ */
+public class InternalCoordsDebugView extends StaticDebugView {
+
+	private static final double LINE_DIST = 100;
+
+	public InternalCoordsDebugView() {
+		super("Metric coordinate grid", "shows the internal world coordinate grid");
+	}
+
+	@Override
+	public void fillOutput(JOGLOutput output) {
+
+		AxisAlignedRectangleXZ bound = scene.getBoundary();
+
+		for (int x = (int)floor(bound.minX / LINE_DIST); x < (int)ceil(bound.maxX / LINE_DIST); x++) {
+			for (int z = (int)floor(bound.minZ / LINE_DIST); z < (int)ceil(bound.maxZ / LINE_DIST); z++) {
+
+				Color colorX = (z == 0 && x >= 0) ? RED : WHITE;
+				int widthX = (z == 0) ? 3 : 1;
+				output.drawLineStrip(colorX, widthX,
+						new VectorXYZ(x * LINE_DIST, 0, z * LINE_DIST),
+						new VectorXYZ((x+1) * LINE_DIST, 0, z * LINE_DIST));
+
+				Color colorZ = (x == 0 && z >= 0) ? BLUE : WHITE;
+				int widthZ = (x == 0) ? 3 : 1;
+				output.drawLineStrip(colorZ, widthZ,
+						new VectorXYZ(x * LINE_DIST, 0, z * LINE_DIST),
+						new VectorXYZ(x * LINE_DIST, 0, (z+1) * LINE_DIST));
+
+			}
+		}
+
+		output.drawLineStrip(GREEN, 3,
+				VectorXYZ.NULL_VECTOR, new VectorXYZ(0, LINE_DIST, 0));
+
+	}
+
+}

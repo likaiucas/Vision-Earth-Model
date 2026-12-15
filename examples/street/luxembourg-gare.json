@@ -1,0 +1,88 @@
+{
+  "mode": "walk",
+  "way_id": 755609579,
+  "landmark": [
+    49.60015,
+    6.13525
+  ],
+  "start_m": 164,
+  "speed_mps": 1.12,
+  "traffic": [
+    {
+      "id": "person-02",
+      "mode": "walk",
+      "color": "428B55",
+      "way_id": 755609579,
+      "start_m": 168,
+      "speed_mps": 1.08,
+      "right_offset_m": 2.9,
+      "actor_ground_m": 0.565
+    },
+    {
+      "id": "person-03",
+      "mode": "walk",
+      "color": "B44C83",
+      "way_id": 755609579,
+      "start_m": 131,
+      "speed_mps": 1.0,
+      "reverse": true,
+      "right_offset_m": -3.0,
+      "actor_ground_m": 0.565
+    },
+    {
+      "id": "train-01",
+      "mode": "train",
+      "color": "97294B",
+      "way_id": 1025994092,
+      "start_m": 134,
+      "speed_mps": 4.8,
+      "end_speed_mps": 0,
+      "reverse": true,
+      "actor_ground_m": 0.19
+    }
+  ],
+  "camera_keyframes": [
+    {
+      "progress": 0,
+      "follow_camera_m": [
+        5.8,
+        2.7,
+        0.3
+      ],
+      "look_ahead_m": 12,
+      "look_height_m": 2.48,
+      "landmark_bias": 0.31
+    },
+    {
+      "progress": 0.52,
+      "follow_camera_m": [
+        5.9,
+        2.8499999999999996,
+        0.9
+      ],
+      "look_ahead_m": 12,
+      "look_height_m": 2.58,
+      "landmark_bias": 0.44
+    },
+    {
+      "progress": 1,
+      "follow_camera_m": [
+        6.9,
+        3.3,
+        1.4
+      ],
+      "look_ahead_m": 13,
+      "look_height_m": 2.92,
+      "landmark_bias": 0.6
+    }
+  ],
+  "right_offset_m": 2.08,
+  "platform": {
+    "edge_way_ids": [
+      755609579,
+      1510668648
+    ],
+    "height_m": 0.55
+  },
+  "actor_ground_m": 0.565
+}

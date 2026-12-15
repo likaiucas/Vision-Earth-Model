@@ -1,0 +1,75 @@
+{
+  "mode": "cycle",
+  "way_id": 1184431094,
+  "landmark": [
+    50.643928863333336,
+    5.590044986666667
+  ],
+  "start_m": 39,
+  "speed_mps": 3.4,
+  "traffic": [
+    {
+      "id": "person-02",
+      "mode": "walk",
+      "color": "A32958",
+      "way_id": 1184431094,
+      "start_m": 50,
+      "speed_mps": 1.28,
+      "right_offset_m": -1.92
+    },
+    {
+      "id": "person-03",
+      "mode": "walk",
+      "color": "397BD6",
+      "way_id": 1184431094,
+      "start_m": 63,
+      "speed_mps": 1.12,
+      "right_offset_m": 1.4
+    },
+    {
+      "id": "cyclist-02",
+      "mode": "cycle",
+      "color": "E9BF3E",
+      "way_id": 1184431094,
+      "start_m": 162,
+      "speed_mps": 2.6,
+      "reverse": true,
+      "right_offset_m": 0.87
+    }
+  ],
+  "camera_keyframes": [
+    {
+      "progress": 0,
+      "follow_camera_m": [
+        7.1,
+        1.55,
+        2.75
+      ],
+      "look_ahead_m": 7,
+      "look_height_m": 1.65,
+      "landmark_bias": 0.29
+    },
+    {
+      "progress": 0.56,
+      "follow_camera_m": [
+        5.5,
+        1.6,
+        1.15
+      ],
+      "look_ahead_m": 6,
+      "look_height_m": 1.65,
+      "landmark_bias": 0.35
+    },
+    {
+      "progress": 1,
+      "follow_camera_m": [
+        7.4,
+        3.05,
+        1.05
+      ],
+      "look_ahead_m": 8.5,
+      "look_height_m": 1.95,
+      "landmark_bias": 0.46
+    }
+  ]
+}
