@@ -77,8 +77,11 @@ def plan():
                     (68,90,10,17),(82,94,12,12),(33,89,8,11),(54,90,9,11)]:
         rect(x,y,w,h,'#94abb6')
         rect(x+1,y+1,w-2,h-2,'#c5d5dc')
-    for x,y in [(49,31),(24,-31),(49,-3)]:
-        line([(49-x,118.5-y),(49+x,118.5+y)],white,5.6)
+    for degree in range(-15,165,30):
+        angle=math.radians(degree)
+        length=min(49/abs(math.cos(angle)),31.5/abs(math.sin(angle)))
+        x,y=length*math.cos(angle),length*math.sin(angle)
+        line([(49-x,118.5-y),(49+x,118.5+y)],white,4.6)
         line([(49-x,118.5-y),(49+x,118.5+y)],'#a3b7c1',.45)
     dot(49,118.5,15,white)
     dot(49,118.5,10.5,'#93c5aa')
@@ -114,14 +117,14 @@ def city():
         a,b=uv(x,y,4)
         dot(a,b,2.6,'#579875')
     # Camera path, pose and view cone.
-    line([(202,104),(185,123)],teal,.85,True)
-    line([(202,104),(172,109)],teal,.85,True)
-    arrow([(226,93),(208,101),(187,111)],teal,True,3.2)
-    for p in [(225,93.5),(217,97)]:
+    line([(184,141),(157,115)],teal,.75,True)
+    line([(184,141),(191,109)],teal,.75,True)
+    arrow([(151,151),(181,148),(216,143)],teal,True,3.2)
+    for p in [(155,150.6),(201,145.1)]:
         dot(*p,1.4,teal)
     c.saveState()
-    c.translate(206,102)
-    c.rotate(155)
+    c.translate(185,147)
+    c.rotate(-105)
     rect(-6,-3.3,10,6.6,navy)
     poly([(4,1.5),(8,3.5),(8,-3.5),(4,-1.5)],navy)
     dot(-2,0,1.4,white)
@@ -129,74 +132,65 @@ def city():
 
 
 def scene(x,y,rich):
-    """One framing in flat proxy colors and in illustrated output materials."""
+    """Nadir view of the same radial junction in the two rendering styles."""
     c.saveState()
     c.translate(x,y)
     clip=c.beginPath()
     clip.rect(0,0,109,63)
     c.clipPath(clip,stroke=0,fill=0)
-    rect(0,0,109,63,'#bbdeee' if rich else '#d1e7ee')
-    if rich:
-        for px,py in [(14,52),(79,45)]:
-            for a,b,r in [(0,0,2.6),(4,1,3.5),(8,0,2)]:
-                dot(px+a,py+b,r,'#f2f9fa')
-    rect(0,0,109,21,'#89af73' if rich else '#58b178')
-    for i,(a,w,h) in enumerate([(0,13,24),(13,17,18),(30,9,13),(71,13,12),(84,14,18),(98,13,25)]):
-        rect(a,20,w,h,(['#deccb0','#eadcc9','#c3b198'][i%3] if rich else '#c2c9cc'))
-        rect(a,20+h,w,2,'#667584' if rich else '#c54d3c')
-        if rich:
-            for m in range(a+2,a+w-1,4):
-                for n in range(23,19+h,5):
-                    rect(m,n,1.5,2.5,'#798995')
-    poly([(3,0),(45,22),(64,22),(106,0)],'#65717a' if rich else '#767e85')
-    for a,b in [(45,3),(64,106)]:
-        line([(a,22),(b,0)],'#e0d4b9' if rich else '#c7d1d5',1.1)
-    if rich:
-        for k in [0,7,13]:
-            line([(54,k),(54,k+3.3)],'#faf0d6',.8)
-    for a,b,r in [(33,25,4),(24,25,6),(12,26,8),(74,25,4),(84,25,6),(98,26,8)]:
-        rect(a-1,b-r-6,2,r+4,'#614c39')
-        if rich:
-            dot(a,b+1,r,'#365f4b')
-            dot(a-1,b+3,r*.89,'#54865c')
-            dot(a-3,b+5,r*.6,'#77a563')
-        else:
-            rect(a-r,b-r*.7,r*2,r*1.85,'#208054')
-    # Arch and two piers.
-    dark='#9e866e' if rich else '#a8755c'
-    stone='#edd6b3' if rich else '#efae72'
-    poly([(64,19),(70,22),(70,44),(64,47)],dark)
-    p=c.beginPath()
-    p.moveTo(40,19);p.lineTo(46,19);p.lineTo(46,29)
-    p.curveTo(46,37,58,37,58,29)
-    p.lineTo(58,19);p.lineTo(65,19);p.lineTo(65,46);p.lineTo(40,46);p.close()
-    fill(stone)
-    c.drawPath(p,stroke=0,fill=1)
-    rect(39,45,27,2,dark)
-    if rich:
-        rect(39,40,27,1.2,dark)
-        rect(39,43,27,.5,white)
-        for a in [40,58]:
-            rect(a-1,19,8,2,dark)
-            rect(a,30,6,1,dark)
-            rect(a+1.7,23,2.4,5,'#bb9874')
-        for a in range(41,65,3):
-            rect(a,41.4,1.5,.8,dark)
-    for a,b,scale,body in [(43,8,1,'#146497'),(64,14,.62,'#bd4a2d')]:
+    rect(0,0,109,63,'#c7c2b0' if rich else '#aaa9a0')
+    c.translate(54.5,31.5)
+    c.rotate(-15)
+    asphalt='#626c75' if rich else '#60666b'
+    # Six avenues with planted edges and city blocks between them.
+    for i in range(12):
         c.saveState()
-        c.translate(a,b)
-        c.scale(scale,scale)
-        for dx in [-8,5]:
-            rect(dx,-2,3,4,navy)
-        poly([(-9,0),(-9,5),(-6,10),(6,10),(9,5),(9,0)],body)
-        rect(-6,5.5,12,3.5,navy)
+        c.rotate(30*i)
+        rect(18,-5,52,10,asphalt)
         if rich:
-            rect(-7,6,13,2,'#7aadc5')
-            rect(-8,2,3,1.6,'#ffb272')
-            rect(5,2,3,1.6,'#ffb272')
-            rect(-2,1,4,1.6,white)
+            line([(18,0),(72,0)],'#eee1bd',.48,True)
+            for y0 in [-4.9,4.9]:
+                line([(18,y0),(70,y0)],'#f1e0c6',.45)
+        for j in range(24,62,5):
+            if rich:
+                dot(j+.7,6.5,1.75,'#495e4a')
+                dot(j,6.8,1.55,'#728d59')
+            else:
+                dot(j,6.8,1.6,'#45a35d')
+        c.rotate(15)
+        for j,(a,b,w) in enumerate([(24,34,2.2),(36,47,5),(49,64,8)]):
+            if rich:
+                rect(a+1,-w-1,b-a,2*w,'#857c70')
+                rect(a,-w,b-a,2*w,['#e6dfcd','#aaa7a4','#d4bcaa'][(i+j)%3])
+                line([(a,.2),(b,.2)],'#8f877f',.65)
+                for k in range(a+2,b,3):
+                    rect(k,.8,1,.9,'#74787e')
+            else:
+                rect(a,-w,b-a,2*w,'#b64636')
         c.restoreState()
+    dot(0,0,21,asphalt)
+    if rich:
+        for r in (14,17.5,20.5):
+            c.setStrokeColor(HexColor('#e8e2c7'))
+            c.setLineWidth(.36)
+            c.setDash(1.5,1.7)
+            c.circle(0,0,r,stroke=1,fill=0)
+        c.setDash()
+        for angle,col in [(12,'#b3c8cf'),(75,'#fafaf2'),(160,'#cf7852'),(231,'#f1f2ea'),(280,'#344655')]:
+            c.saveState()
+            c.rotate(angle)
+            rect(14.9,-1.65,1.7,3.3,col)
+            c.restoreState()
+    dot(0,0,12.2,'#e5d7bb' if rich else '#79b86a')
+    if rich:
+        poly([(-8,4),(8,4),(13,-2),(13,-8),(-3,-8),(-8,-4)],'#95866f')
+    rect(-8,-4,16,8,'#f2e7cd' if rich else '#ececeb')
+    if rich:
+        rect(-7,-3,14,6,'#cdc1a6')
+        for x0 in (-6,-4,-2,0,2,4,6):
+            rect(x0,-2.5,.6,5,'#f0e5cb')
     c.restoreState()
+
 
 def overview():
     for x,title,sub in [(49,'Map data','OpenStreetMap'),
@@ -216,11 +210,11 @@ def overview():
     # Program -> scene.  Annotations leave the renderer along their own branch.
     rect(0,34,146,39,'#e1f2ee')
     label(8,58,'Observation program',8.7,teal,True)
-    label(8,43,'Camera path and actor motion',8.0,ink)
+    label(8,43,'Flight path and camera pose',8.0,ink)
     arrow([(129,73),(129,86),(142,95)],teal)
     rect(151,34,145,39,paper)
     label(159,58,'Proxy annotations',8.7,navy,True)
-    label(159,43,'Depth, labels and trajectories',8,ink)
+    label(159,43,'Depth and semantic maps',8,ink)
     dot(243,118,1.6,navy)
     arrow([(243,117),(243,74)],navy)
     rect(301,34,215,39,'#fff2de')

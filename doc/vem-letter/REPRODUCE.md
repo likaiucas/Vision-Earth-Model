@@ -1,6 +1,6 @@
 # Vision Earth Model · Matched video comparisons
 
-Figure 2 shows the three aerial routes. Table I and the online atlas retain both street routes as well. The paper, visual atlas and [project gallery](https://likaiucas.github.io/vem-project/#references) share one selection in `scripts/vem_pairs.json`. Each site has one camera sequence, one output without a photo, one output with a photo and the photo actually submitted. Four pairs use one byte-identical proxy file. Brussels uses two encodings of the same rendered frames. Each file has its own path and SHA-256 digest. The published gallery manifest maps original paths to media URLs.
+The manuscript covers Cologne, Paris and Sydney. The [project gallery](https://likaiucas.github.io/vem-project/#references) and atlas also include Liège and Brussels. The paper uses the `PAPER_AERIAL` subset of `scripts/vem_pairs.json` defined in `scripts/vem_pairs.py`. Each site has one camera sequence, one output without a photo, one output with a photo and the photo actually submitted. Four pairs use one byte-identical proxy file. Brussels uses two encodings of the same rendered frames. Each file has its own path and SHA-256 digest. The published gallery manifest maps original paths to media URLs.
 
 | Site | Retained sequence | Role of the photo |
 | --- | --- | --- |
@@ -37,6 +37,6 @@ Both types of labels describe the programmed proxy. Generated imagery can shift 
 
 ## Interpretation
 
-All paired videos share 120 chronological samples per output at 24 Hz. Scores are averaged within clips. The paper multiplies adjusted CPS by 100. Reversal pairs frame i with output frame 119−i. Each of the five proxy sequences contributes five unique times to the translation check. Prompt wording and sampling may differ. No causal inference is intended.
+The paper uses six clips with 120 chronological samples each at 24 Hz, giving 720 frame comparisons. Table III averages horizontal shifts over 15 source frames, five per aerial route. Use only the three aerial site keys when reading the full gallery CSVs. Scores are averaged within clips. The paper multiplies adjusted CPS by 100. Reversal pairs frame i with output frame 119−i. Prompt wording and sampling may differ. No causal inference is intended.
 
 Only the Arc has compatible independent ground-plane crops. The IGN 2011–2015 mosaic is reserved for evaluation. The later layer may share imagery with the submitted photo. The Sydney conditioning photograph cannot serve as independent evidence of perceptual accuracy. Photographs are appearance cues, not pixel-aligned truth. [Image sources and licenses](https://likaiucas.github.io/vem-project/#credits) are listed on the gallery. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).

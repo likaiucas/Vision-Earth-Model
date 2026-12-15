@@ -15,7 +15,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
-from vem_pairs import ROOT, digest, load_pairs
+from vem_pairs import ROOT, PAPER_AERIAL, digest, load_pairs
 
 OUT = ROOT / 'target/vem-pages/labels'
 DOC = ROOT / 'doc/vem-letter'
@@ -189,25 +189,26 @@ def plate(images):
     tiff = DOC/'paired-tiff/plate-labels.tif'
     tiff.parent.mkdir(exist_ok=True,parents=True)
     pdfmetrics.registerFont(TTFont('VeraBold',str(Path(reportlab.__file__).parent/'fonts/VeraBd.ttf')))
-    c = Canvas(str(pdf),pagesize=(516,99),invariant=True)
-    c.setTitle('Synchronized Earth Proxy outputs at 2.50 s')
+    c = Canvas(str(pdf),pagesize=(516,77),invariant=True)
+    c.setTitle('Aerial semantic classes and camera-axis depth at 2.50 s')
     c.setAuthor('Vision Earth Model')
-    for j,(city,heads) in enumerate([('Paris   /   Arc de Triomphe',['Semantic classes','Axial depth']),
-                                    ('Brussels   /   Atomium',['Projected boxes','Actor tracks'])]):
-        x0 = 259*j
-        c.setFillColor(HexColor('#102e43' if not j else '#006964'))
-        c.rect(x0,86,257,13,stroke=0,fill=1)
+    for j,key in enumerate(PAPER_AERIAL):
+        x0=172.5*j
+        city={'arc':'Paris','sydney':'Sydney','cologne':'Cologne'}[key]
+        _,lo,hi=AERIAL[key]
+        c.setFillColor(HexColor('#102e43'))
+        c.rect(x0,63,171,14,stroke=0,fill=1)
         c.setFillColor(HexColor('#ffffff'))
         c.setFont('VeraBold',8.6)
-        c.drawCentredString(x0+128.5,89.5,city)
-        for k,im in enumerate(images[['arc','brussels'][j]]):
-            x = x0+129.5*k
-            c.setFillColor(HexColor('#e5f0f3'))
-            c.rect(x,72,127.5,13,stroke=0,fill=1)
-            c.setFillColor(HexColor('#102e43'))
-            c.setFont('VeraBold',8.1)
-            c.drawCentredString(x+63.75,75.5,heads[k])
-            c.drawImage(ImageReader(Image.fromarray(im[:,:,::-1])),x,0,width=127.5,height=71.72)
+        c.drawCentredString(x0+85.5,66.7,city)
+        for k,im in enumerate(images[key]):
+            x=x0+86*k
+            c.setFillColor(HexColor('#e5f0f3' if not k else '#e0f2ee'))
+            c.rect(x,49,85,13,stroke=0,fill=1)
+            c.setFillColor(HexColor('#102e43' if not k else '#006964'))
+            c.setFont('VeraBold',7.6)
+            c.drawCentredString(x+42.5,52.8,'Semantics' if not k else f'Depth {lo}–{hi} m')
+            c.drawImage(ImageReader(Image.fromarray(im[:,:,::-1])),x,0,width=85,height=47.8125)
     c.save()
     with pymupdf.open(pdf) as doc:
         pix=doc[0].get_pixmap(dpi=600)

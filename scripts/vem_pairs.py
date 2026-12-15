@@ -5,7 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = Path(__file__).with_suffix('.json')
-KEYS = ('cologne','arc','sydney','liege','brussels')
+PAPER_AERIAL = ('cologne','arc','sydney')
+KEYS = (*PAPER_AERIAL,'liege','brussels')
 ROLES = ('proxy','without','with','photo')
 
 

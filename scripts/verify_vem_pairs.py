@@ -5,7 +5,7 @@ import math
 from statistics import mean
 import cv2 as cv
 import numpy as np
-from vem_pairs import load_pairs, ROOT, KEYS, ROLES, digest
+from vem_pairs import load_pairs, ROOT, KEYS, PAPER_AERIAL, ROLES, digest
 
 
 def rows(path):
@@ -89,8 +89,20 @@ def verify():
             site=next(s for s in manifest['sites'] if s['key']==key)
             assert site['scores'][role]==round(100*values[2],2)
             values.append(values[2]-values[3])
-            assert ' & '.join(f'{v*100:.2f}' for v in values) in text
+            line = ' & '.join(f'{v*100:.2f}' for v in values)
+            assert (line in text)==(key in PAPER_AERIAL)
         print(key,'OK')
+    shifts=[r for r in rows(data/'offsets.csv') if r['site'] in PAPER_AERIAL]
+    for metric in ('raw','adjusted'):
+        values=[]
+        for dx in (0,4,8,16,32):
+            points={(r['site'],int(r['frame'])):float(r[metric]) for r in shifts if int(r['dx'])==dx}
+            assert set(points)=={(key,i) for key in PAPER_AERIAL for i in (12,36,60,84,108)}
+            if values:
+                assert all(value<=prev[k]+1e-8 for k,value in points.items())
+            prev=points
+            values.append(mean(points.values()))
+        assert ' & '.join(f'{v*100:.1f}' for v in values) in text
     for f in ['main.pdf','atlas-screen.pdf']:
         assert digest(paper/f)==digest(web/f)
     appearance=rows(data/'appearance.csv')

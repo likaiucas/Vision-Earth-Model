@@ -17,7 +17,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
 import aerial_contours as ac
-from vem_pairs import KEYS,load_pairs
+from vem_pairs import KEYS, PAPER_AERIAL, load_pairs
 
 ROOT = ac.ROOT
 REG = ROOT/'regional-landmarks'
@@ -26,7 +26,6 @@ FIG = DOC/'figures'
 TIFF = DOC/'paired-tiff'
 CONTACT = DOC/'visual-atlas.pdf'
 TIMES = (12, 36, 60, 84, 108)
-PAPER_AERIAL = ('cologne', 'arc', 'sydney')
 NAVY = '#102e43'
 TEAL = '#006964'
 INK = '#18354b'
@@ -151,34 +150,33 @@ def sequence_plate():
 
 def print_figures():
     sequence_plate()
-    c=Canvas(str(FIG/'stills.pdf'),pagesize=(512,118),invariant=True)
-    c.setTitle('Regional details in three single-image requests')
-    for j,key in enumerate(['arc','eiffel','sydney']):
+    c=Canvas(str(FIG/'stills.pdf'),pagesize=(512,99),invariant=True)
+    c.setTitle('Single-image synthesis in Paris and Sydney')
+    for j,key in enumerate(('arc','sydney')):
         town,site,_=city(key)
-        label(c,j*171.5,104,169,14,'('+chr(97+j)+')  '+town.split(',')[0]+'  /  '+site,8.3,NAVY,WHITE)
-        for k,role in enumerate(['proxy','gemini']):
-            x=j*171.5+k*85
-            labels = ['Proxy input','Gemini output']
-            label(c,x,91,84,12,labels[k],7.9, PAPER if not k else '#e0f2ee',INK if not k else TEAL)
-            tile(c,comparison(key,role),x,43,84,47.5)
-        # Local crops show a feature at greater magnification, with the crop indicated.
-        cx,cy={'arc':(.50,.54),'eiffel':(.47,.43),'sydney':(.51,.52)}[key]
-        for k,role in enumerate(['proxy','gemini']):
-            x=j*171.5+k*85
+        base=j*257
+        label(c,base,85,255,14,town.split(',')[0]+'  /  '+site,8.3,NAVY,WHITE)
+        label(c,base+206,72,49,12,'Detail',7.9,PAPER)
+        cx,cy={'arc':(.50,.54),'sydney':(.51,.52)}[key]
+        for k,role in enumerate(('proxy','gemini')):
+            x=base+k*103
+            label(c,x,72,102,12,['Proxy input','Gemini output'][k],7.9,
+                  PAPER if not k else '#e0f2ee',INK if not k else TEAL)
             path=comparison(key,role)
+            tile(c,path,x,0,102,71)
             with Image.open(path) as im:
                 w,h=im.size
-                frac=.49
-                dy=frac*w*41/84/h
+                frac=.31
+                dy=frac*w*35/49/h
                 bounds=(cx-frac/2,cy-dy/2,cx+frac/2,cy+dy/2)
                 crop=im.crop(tuple(round(v*s) for v,s in zip(bounds,(w,h,w,h))))
-                factor=min(84/w,47.5/h)
+                factor=min(102/w,71/h)
                 for col,lw in [('#142d3b',1.6),('#ffe267',.9)]:
                     c.setLineWidth(lw)
                     c.setStrokeColor(HexColor(col))
-                    c.rect(x+42+(bounds[0]-.5)*w*factor,43+23.75+(.5-bounds[3])*h*factor,
+                    c.rect(x+51+(bounds[0]-.5)*w*factor,35.5+(.5-bounds[3])*h*factor,
                            frac*w*factor,dy*h*factor,stroke=1,fill=0)
-                c.drawImage(ImageReader(crop),x,0,width=84,height=41,preserveAspectRatio=True)
+                c.drawImage(ImageReader(crop),base+206,36*(1-k),width=49,height=35,preserveAspectRatio=True)
     c.save()
     c=Canvas(str(FIG/'arc.pdf'),pagesize=(512,189),invariant=True)
     c.setTitle('Paris | Arc de Triomphe | Nadir pass')

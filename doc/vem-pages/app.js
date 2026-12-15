@@ -143,7 +143,7 @@ const notes={
 function choose(site){
   resetMain();showLabels(site);
   $('title').textContent=site.label;
-  $('details').textContent=[site.place,site.coords,site.motion].join('   /   ');
+  $('details').textContent=[site.place,site.coords,site.motion,site.labels.kind==='aerial'?'Paper · aerial':'Gallery extra · street'].join('   /   ');
   $('places').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===site.key));
   for(const video of videos){
     const item=files[site.pair[video.id]];video.preload='metadata';
