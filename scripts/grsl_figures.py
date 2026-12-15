@@ -26,6 +26,7 @@ FIG = DOC/'figures'
 TIFF = DOC/'paired-tiff'
 CONTACT = DOC/'visual-atlas.pdf'
 TIMES = (12, 36, 60, 84, 108)
+PAPER_AERIAL = ('cologne', 'arc', 'sydney')
 NAVY = '#102e43'
 TEAL = '#006964'
 INK = '#18354b'
@@ -130,13 +131,15 @@ def tile(c,path,x,y,w,h,full=False):
         c.drawImage(ImageReader(im),x+(w-a)/2,y+(h-b)/2,width=a,height=b)
 
 
-def print_figures():
-    c=Canvas(str(FIG/'sequences.pdf'),pagesize=(512,391),invariant=True)
-    c.setTitle('Five matched observations at 2.5 seconds')
+def sequence_plate():
+    # Figure 2 shows the aerial subset. The online atlas uses all routes in KEYS.
+    height = 16 + 75 * len(PAPER_AERIAL)
+    c=Canvas(str(FIG/'sequences.pdf'),pagesize=(512,height),invariant=True)
+    c.setTitle('Matched aerial observations at 2.5 seconds')
     for j,text in enumerate(['Earth Proxy','Without photo','With photo','Submitted photo']):
-        label(c,80+j*108,374,107,17,text,8.7,TEAL if j==2 else NAVY,WHITE)
-    for i,key in enumerate(KEYS):
-        y=300-i*75
+        label(c,80+j*108,height-17,107,17,text,8.7,TEAL if j==2 else NAVY,WHITE)
+    for i,key in enumerate(PAPER_AERIAL):
+        y=75*(len(PAPER_AERIAL)-1-i)
         town,site,motion=city(key)
         label(c,0,y+47,79,26,town.split(',')[0],9,NAVY,WHITE)
         label(c,0,y+23,79,23,site,8.2)
@@ -144,6 +147,10 @@ def print_figures():
         for j,role in enumerate(('proxy','without','with','photo')):
             tile(c,frame(key,role,0 if role=='photo' else 60),80+j*108,y+1,107,72)
     c.save()
+
+
+def print_figures():
+    sequence_plate()
     c=Canvas(str(FIG/'stills.pdf'),pagesize=(512,118),invariant=True)
     c.setTitle('Regional details in three single-image requests')
     for j,key in enumerate(['arc','eiffel','sydney']):
@@ -186,8 +193,8 @@ def print_figures():
     c.save()
 
 
-def export_tiffs():
-    for name in ['sequences','stills','arc','arc-traces']:
+def export_tiffs(names=('sequences','stills','arc','arc-traces')):
+    for name in names:
         source=(DOC if name=='arc-traces' else FIG)/(name+'.pdf')
         with pymupdf.open(source) as pdf:
             pix=pdf[0].get_pixmap(dpi=600,alpha=False)

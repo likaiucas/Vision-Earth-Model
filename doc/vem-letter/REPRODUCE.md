@@ -1,6 +1,6 @@
 # Vision Earth Model · Matched video comparisons
 
-The paper, visual atlas and [project gallery](https://likaiucas.github.io/vem-project/#references) share one selection in `scripts/vem_pairs.json`. Each site has one camera sequence, one output without a photo, one output with a photo and the photo actually submitted. Four pairs use one byte-identical proxy file. Brussels uses two encodings of the same rendered frames. Each file has its own path and SHA-256 digest. The published gallery manifest maps original paths to media URLs.
+Figure 2 shows the three aerial routes. Table I and the online atlas retain both street routes as well. The paper, visual atlas and [project gallery](https://likaiucas.github.io/vem-project/#references) share one selection in `scripts/vem_pairs.json`. Each site has one camera sequence, one output without a photo, one output with a photo and the photo actually submitted. Four pairs use one byte-identical proxy file. Brussels uses two encodings of the same rendered frames. Each file has its own path and SHA-256 digest. The published gallery manifest maps original paths to media URLs.
 
 | Site | Retained sequence | Role of the photo |
 | --- | --- | --- |
