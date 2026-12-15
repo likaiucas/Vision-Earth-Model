@@ -20,8 +20,10 @@ The public source tree omits private API receipts, generated media, weights and 
 
 1. Run `python scripts/grsl_paired.py` to verify source hashes and completed receipts and compute frame scores. The output directory is `regional-landmarks/grsl/paired`. For archives prepared before image inputs were supported, the image list is absent in the video-only record. A recorded photo must have the exact approved digest. Task identifiers are checked against available query receipts. Never publish the receipts.
 2. Run `python scripts/grsl_real_control.py` for the two-epoch shift control. It uses the same Arc camera and the two historical mosaics. Run `python scripts/grsl_plot.py` and `python scripts/grsl_figures.py`. The latter writes 80 video samples (including five from the second Brussels encoding), five submitted photos, seven stills and six orthophoto crops under `doc/vem-letter/paired-tiff`. It also generates four 600 dpi plates and the five-page atlas. The source CSV records the frame indices and original file hashes. Use `--reuse` only with the matching TIFF masters.
-3. Compile `doc/vem-letter/main.tex` alongside its figures. Run `python scripts/vem_pages.py` from the repository root and then `python scripts/verify_vem_pairs.py` to check website assets, source pixels, frame indices, paper scores and exported PDFs.
-4. The earlier six-video scripts and files outside the paired output directory document exploratory experiments. They are not the reported paired comparison.
+3. Run `python scripts/vem_overview.py` for Fig. 1. This step needs only ReportLab, PyMuPDF and Pillow. It draws the schematic in `doc/vem-letter/figures/vem-overview.pdf` as vector paths and embedded text, then renders `doc/vem-letter/paired-tiff/plate-vem-overview.tif` at 600 dpi with lossless LZW compression. The schematic does not use experimental frames.
+4. Compile `doc/vem-letter/main.tex` alongside its figures. Run `python scripts/vem_pages.py` from the repository root and then `python scripts/verify_vem_pairs.py` to check website assets, source pixels, frame indices, paper scores and exported PDFs.
+
+The earlier six-video scripts and files outside the paired output directory document exploratory experiments. They are outside the reported paired comparison.
 
 ## Interpretation
 

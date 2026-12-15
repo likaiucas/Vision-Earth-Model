@@ -13,6 +13,12 @@ from vem_pairs import load_pairs
 
 ROOT = ac.ROOT
 DOC = ROOT/'doc/vem-letter'
+DOCUMENTS = {
+    'main.pdf': DOC/'main.pdf',
+    'atlas-screen.pdf': DOC/'atlas-screen.pdf',
+    'vem-overview.pdf': DOC/'figures/vem-overview.pdf',
+    'vem-overview.tif': DOC/'paired-tiff/plate-vem-overview.tif',
+}
 SITE = ROOT/'doc/vem-pages'
 OUT = ROOT/'target/vem-pages'
 REG = ROOT/'regional-landmarks'
@@ -105,8 +111,8 @@ def build():
         if f!='gallery.js':
             shutil.copyfile(SITE/f,OUT/f)
         html=html.replace(f'"{f}"',f'"{f}?v={digest(OUT/f)[:12]}"')
-    for f in ['main.pdf','atlas-screen.pdf']:
-        shutil.copyfile(DOC/f,OUT/f)
+    for f, source in DOCUMENTS.items():
+        shutil.copyfile(source,OUT/f)
         html=html.replace(f'"{f}"',f'"{f}?v={digest(OUT/f)[:12]}"')
     (OUT/'index.html').write_text(html,encoding='utf-8')
     wanted={e[k] for e in files for k in ('url','poster') if k in e}
@@ -121,7 +127,7 @@ def package():
     paths=sorted(p for p in OUT.rglob('*') if p.is_file())
     assert sum(p.stat().st_size for p in paths)<10**9
     assert all(p.stat().st_size<100*1024**2 for p in paths)
-    allowed={'app.js','gallery.js','index.html','style.css','main.pdf','atlas-screen.pdf','manifest.json','.nojekyll'}
+    allowed={'app.js','gallery.js','index.html','style.css','manifest.json','.nojekyll',*DOCUMENTS}
     data=json.loads((OUT/'manifest.json').read_text(encoding='utf-8'))
     allowed.update(e[k] for e in data['files'] for k in ('url','poster') if k in e)
     assert allowed=={p.relative_to(OUT).as_posix() for p in paths}
