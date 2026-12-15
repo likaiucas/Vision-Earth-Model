@@ -2,7 +2,7 @@
 
 A code-driven world model grounded in an Earth Proxy.
 
-[Project gallery](https://likaiucas.github.io/vem-project/) · [Paper draft](https://github.com/likaiucas/vem-project/blob/main/main.pdf) · [Media repository](https://github.com/likaiucas/vem-project)
+[Project gallery](https://likaiucas.github.io/vem-project/) · [Reference photo comparisons](https://likaiucas.github.io/vem-project/#references) · [Paper draft](https://github.com/likaiucas/vem-project/blob/main/main.pdf) · [Media repository](https://github.com/likaiucas/vem-project)
 
 The Earth Proxy maps OpenStreetMap features to 3D geometry, executes camera paths and scripted actors, and renders observations with depth and semantic labels. An optional generation step synthesizes appearance. Generated video can deviate from the requested camera path. Validate projected labels before transferring them.
 

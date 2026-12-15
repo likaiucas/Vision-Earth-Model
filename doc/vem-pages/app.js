@@ -6,66 +6,86 @@ const node=(type,parent,text='')=>{
 };
 const videos=[$('proxy'),$('result')];
 const siteOf=key=>sites.find(s=>s.key===key);
-let current,run,playing=false,loop=true,frame=60,serial=0;
-function stop(){
-  playing=false;
-  videos.forEach(v=>v.pause());
-  $('play').textContent='▶ Play';
-}
-function showTime(n){
-  frame=Math.max(0,Math.min(119,n));
-  $('seek').value=frame;
-  $('time').textContent=(frame/24).toFixed(2)+' / 5 s';
-}
-function seek(n){
-  showTime(n);
-  for(const v of videos)if(v.readyState>=1)v.currentTime=frame/24;
-}
-function tick(){
-  if(!playing)return;
-  const [a,b]=videos;
-  if(a.ended||a.currentTime>=4.99){
-    if(!loop){stop();seek(119);return}
-    seek(0);start();return;
+let activeStop;
+function bindPlayer(container,clips){
+  const [play,loopButton]=container.querySelectorAll('button');
+  const seekBar=container.querySelector('input'),time=container.querySelector('output');
+  let playing=false,loop=true,frame=60,serial=0;
+  function stop(){
+    serial++;playing=false;
+    clips.forEach(v=>v.pause());
+    play.textContent='▶ Play';
   }
-  if(!b.seeking && b.readyState>=2 && Math.abs(a.currentTime-b.currentTime)>.085)b.currentTime=a.currentTime;
-  showTime(Math.floor(a.currentTime*24));
-  requestAnimationFrame(tick);
-}
-async function start(){
-  const id=serial;
-  if(frame===119)seek(0);
-  playing=true;$('play').textContent='Ⅱ Pause';
-  try{
-    await Promise.all(videos.map(v=>v.play()));
-    if(id===serial&&playing)requestAnimationFrame(tick);
-  }catch(err){
-    if(id===serial && playing){stop();$('note').textContent='Playback unavailable. Open either original file to inspect the clip.'}
+  function showTime(n){
+    frame=Math.max(0,Math.min(119,n));
+    seekBar.value=frame;
+    time.textContent=(frame/24).toFixed(2)+' / 5 s';
   }
+  function seek(n){
+    showTime(n);
+    for(const v of clips)if(v.readyState>=1)v.currentTime=frame/24;
+  }
+  async function start(){
+    if(activeStop && activeStop!==stop)activeStop();
+    activeStop=stop;
+    if(frame===119)seek(0);
+    const id=++serial;
+    playing=true;play.textContent='Ⅱ Pause';
+    function tick(){
+      if(id!==serial)return;
+      const [a,b]=clips;
+      if(a.ended||a.currentTime>=4.99){
+        if(!loop){stop();seek(119);return}
+        seek(0);start();return;
+      }
+      if(!b.seeking && b.readyState>=2 && Math.abs(a.currentTime-b.currentTime)>.085)b.currentTime=a.currentTime;
+      showTime(Math.floor(a.currentTime*24));
+      requestAnimationFrame(tick);
+    }
+    try{
+      await Promise.all(clips.map(v=>v.play()));
+      if(id===serial)requestAnimationFrame(tick);
+    }catch(err){
+      if(id===serial){stop();time.textContent='Open originals'}
+    }
+  }
+  play.onclick=()=>playing?stop():start();
+  seekBar.oninput=()=>{
+    stop();seek(Number(seekBar.value));
+    clips.forEach(v=>{if(!v.readyState)v.preload='auto'});
+  };
+  loopButton.onclick=()=>{loop=!loop;loopButton.setAttribute('aria-pressed',loop)};
+  clips.forEach(v=>{v.onloadedmetadata=()=>{v.currentTime=frame/24};v.onclick=play.onclick});
+  return ()=>{stop();showTime(60)};
 }
-$('play').onclick=()=>playing?stop():start();
-$('seek').oninput=()=>{stop();seek(Number($('seek').value))};
-$('loop').onclick=()=>{loop=!loop;$('loop').setAttribute('aria-pressed',loop)};
-videos.forEach(v=>{v.onloadedmetadata=()=>{if(!playing)v.currentTime=frame/24};v.onclick=$('play').onclick});
+const resetMain=bindPlayer($('video').querySelector('.controller'),videos);
+function condition(version){
+  const count=version.photos.length;
+  return count ? (count===1?'With photo':'With photos') : 'No photo';
+}
 function choose(site,index=0){
-  serial++;stop();current=site;run=index;
+  resetMain();
   const version=site.versions[index];
   $('title').textContent=site.label;
   $('details').textContent=[site.place,site.coords,site.motion].join('   /   ');
   $('places').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===site.key));
   $('runs').replaceChildren();
   if(site.versions.length>1)site.versions.forEach((v,i)=>{
-    const b=node('button',$('runs'),v.label);b.setAttribute('aria-pressed',index===i);b.onclick=()=>choose(site,i);
+    const b=node('button',$('runs'),v.label+' · '+condition(v));b.setAttribute('aria-pressed',index===i);b.onclick=()=>choose(site,i);
   });
-  showTime(60);
+  $('condition').textContent=condition(version);
+  const guided=site.versions.some(v=>v.photos.length);
+  $('compare').href=guided?'#ref-'+site.key:'#references';
+  $('compare').textContent=!guided?'Explore five videos made with reference photos ↓':
+    site.key==='luxembourg'?'View the platform and train photos ↓':'Compare H3 with and without photos ↓';
   version.pair.forEach((id,i)=>{
     const item=files[id],v=videos[i];v.poster=item.poster;v.src=item.url;v.load();
     $('a'+i).href=item.url;$('a'+i).download=site.key+'-'+version.label+'-'+item.name;
   });
   const notes={
     cologne:'Corrected pullback · Both spires and the supporting towers are visible. The original H3 input and output are paired here. The early incomplete still is retained only in the archive.',
-    liege:'Street view · Follow the cyclist approaching the B3 Cultural Centre. A facade photograph guided the materials.',
-    brussels:'Street view · Follow the blue car toward the Atomium. Notice the difference in vehicle size near the end.',
+    liege:'Street view · Follow the cyclist approaching the B3 Cultural Centre. The photo-guided run uses a close view of the façade.',
+    brussels:'Street view · Follow the blue car toward the Atomium. The wide run uses a revised proxy. The photo-guided run returned a portrait video.',
     luxembourg:'Street view · A passenger walks along the platform as a train approaches on the left.',
     sydney:'Aerial view · Both runs use the proxy without an external photograph. Run B expands harbour coverage.',
     arc:'Aerial view · Run A uses the proxy alone. Run B adds an IGN orthophoto for surface appearance.',
@@ -81,6 +101,61 @@ sites.forEach(site=>{
   node('option',$('site'),site.label).value=site.key;
 });
 choose(sites[0]);
+const observations={
+  arc:['IGN orthophoto','Compare the radial avenues and the shape of the central island.'],
+  eiffel:['Paris aerial view · 2005','Track the Seine and the angle of the bridge as the camera orbits.'],
+  liege:['B3 façade','Compare the window pattern and building materials behind the cyclist.'],
+  brussels:['Atomium street view','The photo-guided output is shown in its original portrait format. Check the scale of the spheres relative to the car.'],
+  luxembourg:['Station platform','CFL train','No completed H3 run without photos is available. The left clip is the input animation.']
+};
+function original(parent,item,label){
+  const a=node('a',parent,label);
+  a.href=item.url;a.target='_blank';a.rel='noopener';
+  return a;
+}
+for(const site of sites){
+  const guided=site.versions.find(v=>v.photos.length);
+  if(!guided)continue;
+  const base=site.versions.find(v=>v.baseline),input=files[guided.pair[0]];
+  const section=node('article',$('studies'));section.id='ref-'+site.key;
+  node('a',$('ref-links'),site.label).href='#'+section.id;
+  const head=node('div',section);head.className='still-title';
+  node('h3',head,site.label);node('small',head,site.place+' / '+site.motion);
+  const grid=node('div',section);grid.className='study-grid';
+  const clips=[base?files[base.pair[1]]:input,files[guided.pair[1]]].map((item,i)=>{
+    const fig=node('figure',grid),v=node('video',fig);
+    const label=i?'H3 · '+condition(guided):base?'H3 · No photo':'Earth Proxy · Input';
+    v.muted=true;v.playsInline=true;v.preload='none';v.poster=item.poster;v.src=item.url;
+    v.setAttribute('aria-label',site.label+' — '+label);
+    node('figcaption',fig,label);
+    const a=node('a',fig,'Original ↓');a.href=item.url;a.download=site.key+'-'+(i?'with-photos':base?'no-photo':'proxy')+'.mp4';
+    return v;
+  });
+  const aside=node('div',grid);aside.className='photos';
+  const labels=observations[site.key];
+  guided.photos.forEach((id,i)=>{
+    const a=original(aside,files[id],''),im=node('img',a);
+    im.src=files[id].url;im.loading='lazy';im.alt=labels[i];
+    node('span',a,labels[i]+' ↗');
+  });
+  const controls=$('video').querySelector('.controller').cloneNode(true);
+  controls.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+  section.append(controls);
+  bindPlayer(controls,clips);
+  const note=node('p',section);
+  if(base){
+    const other=files[base.pair[0]];
+    if(other.sha256===input.sha256)original(note,input,'Same proxy video ↗');
+    else{
+      node('strong',note,'Different proxy files · ');
+      original(note,other,'No-photo input ↗');
+      note.append(' / ');
+      original(note,input,'Photo run input ↗');
+    }
+    note.append(' · ');
+  }
+  note.append(labels.at(-1));
+}
 stills.forEach(({key,model,pair})=>{
   const line=node('div',$('stills'));line.className='still-title';
   node('h3',line,siteOf(key).label);node('small',line,siteOf(key).place);

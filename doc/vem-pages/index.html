@@ -4,13 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vision Earth Model · Project gallery</title>
 <meta name="description" content="Explore map-based aerial and street observations alongside generated video and stills from seven landmarks.">
-<link rel="stylesheet" href="style.css">
-<script defer src="gallery.js"></script><script defer src="app.js"></script>
+<link rel="stylesheet" href="style.css?v=photos1">
+<script defer src="gallery.js?v=photos1"></script><script defer src="app.js?v=photos1"></script>
 </head>
 <body>
 <header><div class="wrap bar">
 <a href="#top" class="logo" aria-label="VEM home"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><g transform="rotate(-28 16 16)"><circle cx="16" cy="16" r="14"/><ellipse cx="16" cy="16" rx="6" ry="14"/><path d="M2 16h28M5 8q11 5 22 0M5 24q11-5 22 0"/></g></svg> VEM</a>
-<nav><a href="#video">Video</a><a href="#images">Images</a><a href="#archive">Archive</a><a class="paper" href="main.pdf">Paper ↗</a></nav>
+<nav><a href="#video">Video</a><a href="#references">Photo study</a><a href="#images">Images</a><a href="#archive">Archive</a><a class="paper" href="main.pdf">Paper ↗</a></nav>
 </div></header>
 <main id="top" class="wrap">
 <div class="intro"><div><div class="tag">Geospatial simulation &nbsp; / &nbsp; Research gallery</div>
@@ -23,15 +23,22 @@
 <div class="line"><div><h2 id="title"></h2><p id="details"></p></div><div id="runs" class="toggles"></div></div>
 <div class="pair">
 <figure><video muted playsinline preload="metadata" id="proxy" aria-label="Earth Proxy video"></video><figcaption>Earth Proxy <span>Input</span></figcaption><a id="a0" download>Original ↓</a></figure>
-<figure><video muted playsinline preload="metadata" id="result" aria-label="MiniMax H3 video"></video><figcaption>MiniMax H3 <span>Generated</span></figcaption><a id="a1" download>Original ↓</a></figure>
+<figure><video muted playsinline preload="metadata" id="result" aria-label="MiniMax H3 video"></video><figcaption>MiniMax H3 <span id="condition"></span></figcaption><a id="a1" download>Original ↓</a></figure>
 </div>
 <div class="controller"><button id="play">▶ Play</button><input id="seek" type="range" min="0" max="119" step="1" value="60" aria-label="Seek both videos"><output id="time">2.50 / 5 s</output><button id="loop" aria-pressed="true">Loop</button></div>
-<p id="note" role="status"></p>
+<p id="note" role="status"></p><a id="compare" href="#references">Compare videos with and without reference photos ↓</a>
 </section>
-<section id="images"><div class="tag">02 &nbsp; / &nbsp; Single images</div><h2>From map to still</h2>
+<section id="references"><div class="tag">02 &nbsp; / &nbsp; MiniMax H3</div>
+<h2>What changes with a reference photo?</h2>
+<p>Play each pair in sync over the first five seconds. Open a photo to see the exact file sent to H3. Prompts and camera inputs can differ between runs, so these comparisons cannot isolate the effect of the photo alone.</p>
+<div id="ref-links" aria-label="Jump to a comparison"></div>
+<div id="studies"></div>
+<p>Sydney’s two completed runs both used video alone. The wider harbour coverage comes from an updated Earth Proxy.</p>
+</section>
+<section id="images"><div class="tag">03 &nbsp; / &nbsp; Single images</div><h2>From map to still</h2>
 <p>Open either image to inspect its original resolution. These early tests are separate from the video evaluation.</p>
 <div id="stills"></div></section>
-<section id="archive"><div class="tag">03 &nbsp; / &nbsp; Source files</div>
+<section id="archive"><div class="tag">04 &nbsp; / &nbsp; Source files</div>
 <div class="line"><h2>Media archive</h2><a href="manifest.json" download>Manifest &nbsp; ↓</a></div>
 <p>Original images, videos, depth maps and semantic labels, including earlier experiments. Files marked “Earlier Cologne render” may have incomplete tower geometry or coverage. MKV data is available for download.</p>
 <div class="tools"><select id="site" aria-label="Filter site"><option value="">All locations</option></select><select id="type" aria-label="Media format"><option value="">All media</option><option value="video">Videos · MP4</option><option value="image">Images · JPG / PNG</option><option value="data">Depth & labels · MKV</option></select><input type="search" id="search" aria-label="Search files" placeholder="Find a file or experiment"><output id="count"></output></div>

@@ -30,10 +30,32 @@ SERIES = {
     'arc': [('Run A',ac.CASES['arc-old']),('Run B',ac.CASES['arc-new'])],
     'sydney': [('Run B',ac.CASES['sydney-new']),('Run A',ac.CASES['sydney-old'])],
     'eiffel': [('Run A',ac.CASES['eiffel-old']),('Run B',ac.CASES['eiffel-new'])],
-    'liege': [('Cycling',ST/'liege-b3/photo-reference/matched-h3')],
-    'brussels': [('Driving',ST/'brussels-atomium/photo-reference/matched-h3-wide')],
+    'liege': [('Cycling',ST/'liege-b3/photo-reference/matched-h3'),
+              ('Original',ST/'liege-b3/minimax-h3')],
+    'brussels': [('Wide',ST/'brussels-atomium/photo-reference/matched-h3-wide'),
+                 ('Original',ST/'brussels-atomium/minimax-h3'),
+                 ('Portrait',ST/'brussels-atomium/photo-reference/matched-h3')],
     'luxembourg': [('Walking',ST/'luxembourg-gare/photo-reference')]
 }
+# Match the paper's original aerial runs and the street runs with the same proxy.
+BASELINES = {'arc':'Run A', 'eiffel':'Run A', 'liege':'Original', 'brussels':'Original'}
+
+
+def submitted_photos(folder, proxy, files, table):
+    """Resolve only images from completed requests. Never export the request log."""
+    if folder == EF:  # Legacy orbit predates photo conditioning.
+        return []
+    record = json.loads((folder/'generation.json').read_text(encoding='utf-8'))
+    if record['state'] != 'complete' or record['reference_sha256'] != files[table[proxy]]['sha256']:
+        raise ValueError(f'Unverified video input in {folder}')
+    photos = []
+    for ref in record.get('reference_images', []):
+        matches = [i for path, i in table.items() if path.name == ref['filename']
+                   and files[i]['kind'] == 'image' and files[i]['sha256'] == ref['sha256']]
+        if not matches:
+            raise ValueError(f'Missing submitted photo in {folder}')
+        photos.append(matches[0])
+    return photos
 
 
 def location(path):
@@ -83,10 +105,8 @@ def build():
         versions=[]
         for title,p in SERIES[key]:
             a=p/'reference.mp4'
-            b=p/('realistic-native.mp4' if key=='brussels' else 'eiffel-orbit-realistic.mp4' if p==EF else 'realistic.mp4')
-            j=p/'generation.json'
-            if j.exists():
-                assert json.loads(j.read_text())['reference_sha256']==files[table[a]]['sha256']
+            b=p/('realistic-native.mp4' if p.name=='matched-h3-wide' else 'eiffel-orbit-realistic.mp4' if p==EF else 'realistic.mp4')
+            photos=submitted_photos(p,a,files,table)
             pair=[table[a],table[b]]
             for index in pair:
                 entry=files[index]
@@ -99,7 +119,10 @@ def build():
                 poster='media/'+entry['sha256'][:24]+'-60.jpg'
                 assert cv.imwrite(str(OUT/poster),img,[cv.IMWRITE_JPEG_QUALITY,94])
                 entry['poster']=poster
-            versions.append(dict(label=title,pair=pair))
+            baseline=BASELINES.get(key)==title
+            if baseline and photos:
+                raise ValueError(f'Unexpected photo in baseline {p}')
+            versions.append(dict(label=title,pair=pair,photos=photos,baseline=baseline))
         sites.append(dict(key=key,label=label,place=place,motion=motion,coords=coords,versions=versions))
     stills=[('eiffel','Gemini',EF/'eiffel-image-reference.png',EF/'gemini-eiffel.png'),
             ('eiffel','GPT',EF/'eiffel-image-reference.png',EF/'gpt-eiffel.png')]

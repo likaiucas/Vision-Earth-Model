@@ -5,7 +5,7 @@ body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,A
 a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
 button,select,input{font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:7px;padding:8px 13px;cursor:pointer}
 button:hover,select:hover{border-color:var(--accent)}
-button[aria-pressed=true],#play{background:var(--accent);color:white;border-color:var(--accent)}
+button[aria-pressed=true],.controller button:first-child{background:var(--accent);color:white;border-color:var(--accent)}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid #efa637;outline-offset:3px}
 .wrap{width:min(1180px,92%);margin:auto}
@@ -38,10 +38,23 @@ figcaption,figure a[download]{position:absolute;top:10px;left:10px;background:#0
 figcaption span{opacity:.78;font-weight:400;margin-left:6px}
 figure a[download]{left:auto;right:10px;top:auto;bottom:10px;pointer-events:auto;font-weight:400}
 .controller{margin:12px 0}.controller button{font-size:14px;min-width:75px}
-#seek{flex:1;accent-color:var(--accent);min-width:48px;padding:0}
-#note,#images p,#archive p,footer{color:var(--muted);font-size:14px}
-#images,#archive,footer{border-top:1px solid var(--line);margin:54px 0 0;padding-top:32px}
-#images h2{margin:8px 0}h3{font-weight:600;font-size:18px;letter-spacing:-.02em}
+.controller input{flex:1;accent-color:var(--accent);min-width:48px;padding:0}
+#note,#references p,#images p,#archive p,footer{color:var(--muted);font-size:14px}
+#references,#images,#archive,footer{border-top:1px solid var(--line);margin:54px 0 0;padding-top:32px}
+#references h2,#images h2{margin:8px 0}h3{font-weight:600;font-size:18px;letter-spacing:-.02em}
+.toggles{flex-wrap:wrap}
+#compare,#ref-links{font-size:14px;font-weight:600;margin-top:10px}
+#compare{display:inline-block}
+#ref-links{display:flex;gap:6px 20px;flex-wrap:wrap}
+#studies article{margin-bottom:32px}
+#studies article+article{border-top:1px solid var(--line)}
+.study-grid{display:grid;grid-template-columns:2fr 2fr 1fr;gap:8px}
+.study-grid figure{width:100%;min-width:0}
+.photos{display:grid;grid-auto-rows:minmax(0,1fr);gap:6px;min-height:0;height:0;min-height:100%}
+.photos a{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:0;background:#eaf0ec;border-radius:8px;overflow:hidden;font-size:12px;font-weight:600;padding:5px}
+.photos img{object-fit:contain;width:100%;min-height:0;flex:1}
+#studies .controller{width:calc(80% - 5px)}
+video{cursor:pointer}
 .still-title{margin:26px 0 9px;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .still-title small{color:var(--muted)}
 .tools{flex-wrap:wrap;margin:20px 0}.tools>*{font-size:14px}
@@ -55,3 +68,18 @@ footer{padding-bottom:60px}footer p,details{margin-top:12px}summary{cursor:point
 @media(max-width:850px){.places{display:flex;overflow-x:auto;padding:6px;scrollbar-width:thin}.places button{min-width:124px;height:78px}.intro{padding:32px 0 22px}.bar{height:57px}nav{gap:14px}.atlas{display:none}}
 @media(max-width:650px){.wrap{width:92%}nav{font-size:12px;gap:10px}.logo{font-size:15px}.logo svg{width:22px}.paper{font-size:12px;padding:5px 9px}.intro{display:block}h1{font-size:clamp(34px,9vw,48px)}.subtitle{font-size:15px}.tag{font-size:10px}.pair,.still{grid-template-columns:100%}.controller{gap:6px}.controller button{min-width:auto;font-size:12px;padding:7px 9px}figcaption,figure a[download]{font-size:10px}#details{font-size:11px}.line{gap:6px}.tools>*{min-width:0;max-width:100%;font-size:12px}.file{gap:8px;font-size:12px}.file small{font-size:10px}.file strong{display:block;margin:0}.file output{font-size:10px}#images,#archive,footer{margin-top:36px}#images:before{content:''}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.places img{transition:none}}
+@media(max-width:850px){
+  .study-grid{grid-template-columns:1fr 1fr}
+  .photos{grid-column:1/-1;height:auto;min-height:0;display:flex}
+  .photos a{flex-direction:row;flex:1;gap:8px}
+  .photos img{height:70px;max-width:110px;min-width:0}
+  #studies .controller{width:100%}
+}
+@media(max-width:650px){
+  #references{margin-top:36px}
+  .study-grid{grid-template-columns:100%}
+  .photos img{max-width:45%}
+  .photos a{font-size:11px}
+  .toggles button{padding:6px 8px;font-size:12px}
+}
+@media(max-width:490px){.bar{flex-wrap:wrap;height:auto;padding:10px 0;gap:8px}nav{width:100%;justify-content:space-between}}
