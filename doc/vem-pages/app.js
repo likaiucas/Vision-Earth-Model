@@ -6,18 +6,81 @@ const node=(type,parent,text='')=>{
 };
 const videos=[$('proxy'),$('without'),$('with')];
 const siteOf=key=>sites.find(s=>s.key===key);
+// All three panels are cut from one decoded frame, including when seeking.
+const stream=$('annotation-stream'), panels=document.querySelectorAll('.panels canvas');
+const picker=$('label-site'), secondary=$('label-seek');
+for(const site of sites)if(site.pair)node('option',picker,site.label).value=site.key;
+function drawLabels(source){
+  panels.forEach((el,i)=>el.getContext('2d').drawImage(source,i*640,0,640,360,0,0,640,360));
+}
+function paint(){
+  if(stream.readyState>=2&&!stream.seeking)drawLabels(stream);
+}
+stream.addEventListener('seeked',paint);
+stream.addEventListener('loadeddata',paint);
+if(stream.requestVideoFrameCallback){
+  const update=()=>{paint();stream.requestVideoFrameCallback(update)};
+  stream.requestVideoFrameCallback(update);
+}else stream.addEventListener('timeupdate',paint);
+function showLabels(site){
+  const data=site.labels,air=data.kind==='aerial';
+  picker.value=site.key;
+  const poster=new Image();
+  panels.forEach(el=>el.getContext('2d').clearRect(0,0,640,360));
+  poster.onload=()=>{if(picker.value===site.key&&stream.readyState<2)drawLabels(poster)};
+  poster.src=data.jpg;
+  stream.src=data.mp4;
+  stream.load();
+  $('label-middle').textContent=air?'Semantic classes':'Projected 2D boxes';
+  $('label-last').textContent=air?'Camera-axis depth':'Actor tracks · north up';
+  const legend=$('legend'),links=$('label-files');
+  legend.replaceChildren();links.replaceChildren();
+  function file(title,url){
+    const a=node('a',links,title+' ↓');a.href=url;a.download='';
+  }
+  if(air){
+    for(const [name,hex] of Object.entries(data.classes)){
+      const item=node('span',legend);
+      node('i',item).style.background='#'+hex;
+      item.append(name);
+    }
+    const depth=node('span',legend,data.limits[0]+' m');
+    node('i',depth).className='ramp';
+    depth.append(data.limits[1]+' m');
+    $('label-info').textContent='120 poses at 24 Hz. The renderer replays each camera pose with OSM class colors. The original depth files store 0.1 m per unit, with 65535 for missing values (black). The preview uses a fixed scale for this route.';
+    file('Semantic masks · MKV',files[data.semantic].url);
+    file('16-bit depth · MKV',files[data.depth].url);
+    file('Camera poses & class key · JSON',data.json);
+  }else{
+    $('label-info').textContent='60 states at 12 Hz, each shown twice at 24 Hz. Colors link boxes to tracks. Dots mark the current position, solid lines show past motion and dashes show future motion. Boxes are clipped to the frame without testing occlusion.'+(site.key==='liege'?' Each rider and bicycle share one track and have separate boxes.':'');
+    file('2D & 3D boxes, tracks and poses · JSON',data.json);
+  }
+  file('Synchronized preview · MP4',data.mp4);
+  const link=node('a',links,'Video pair ↑');link.href='#ref-'+site.key;
+}
+picker.onchange=()=>{choose(siteOf(picker.value));history.replaceState(null,'','#labels-'+picker.value)};
+$('label-play').onclick=()=>$('play').click();
+panels.forEach(el=>el.onclick=$('label-play').onclick);
+secondary.oninput=()=>{$('seek').value=secondary.value;$('seek').oninput()};
+function stepLabel(n){secondary.value=Number(secondary.value)+n;secondary.oninput()}
+$('label-prev').onclick=()=>stepLabel(-1);
+$('label-next').onclick=()=>stepLabel(1);
 function bindPlayer(container,clips){
   const [play,loopButton]=container.querySelectorAll('button');
   const seekBar=container.querySelector('input'),time=container.querySelector('output');
   let playing=false,loop=true,frame=60,serial=0;
+  function status(text){play.textContent=text;$('label-play').textContent=text}
   function stop(){
     serial++;playing=false;
     clips.forEach(v=>v.pause());
-    play.textContent='▶ Play';
+    status('▶ Play');
   }
   function showTime(n){
     frame=Math.max(0,Math.min(119,n));
-    seekBar.value=frame;
+    seekBar.value=frame;secondary.value=frame;
+    $('label-time').textContent=(frame/24).toFixed(2)+' s · '+frame+'/119';
+    $('label-prev').disabled=frame===0;
+    $('label-next').disabled=frame===119;
     time.textContent=(frame/24).toFixed(2)+' / 5 s';
   }
   function seek(n){
@@ -27,7 +90,7 @@ function bindPlayer(container,clips){
   async function start(){
     if(frame===119)seek(0);
     const id=++serial;
-    playing=true;play.textContent='Loading…';
+    playing=true;status('Loading…');
     function tick(){
       if(id!==serial)return;
       const [a,...followers]=clips;
@@ -40,7 +103,7 @@ function bindPlayer(container,clips){
       requestAnimationFrame(tick);
     }
     try{
-      // Wait for all three streams to reach the selected frame before starting the clock.
+      // Wait for all streams to reach the selected frame before starting the clock.
       for(const v of clips)v.preload='auto';
       while(clips.some(v=>v.readyState<2||v.seeking)){
         if(id!==serial)return;
@@ -48,14 +111,19 @@ function bindPlayer(container,clips){
         await new Promise(resolve=>setTimeout(resolve,30));
       }
       if(id!==serial)return;
-      play.textContent='Ⅱ Pause';
+      status('Ⅱ Pause');
       await Promise.all(clips.map(v=>v.play()));
       if(id===serial)requestAnimationFrame(tick);
     }catch(err){
       if(id===serial){stop();time.textContent='Open originals'}
     }
   }
-  play.onclick=()=>playing?stop():start();
+  play.onclick=()=>{
+    if(!playing){start();return}
+    stop();
+    // Snap all decoders to the frame shown on both sliders after playback.
+    seek(frame);
+  };
   seekBar.oninput=()=>{
     stop();seek(Number(seekBar.value));
     clips.forEach(v=>{if(!v.readyState)v.preload='auto'});
@@ -64,7 +132,7 @@ function bindPlayer(container,clips){
   clips.forEach(v=>{v.onloadedmetadata=()=>{v.currentTime=frame/24};v.onclick=play.onclick});
   return ()=>{stop();showTime(60)};
 }
-const resetMain=bindPlayer($('references').querySelector('.controller'),videos);
+const resetMain=bindPlayer($('references').querySelector('.controller'),[...videos,stream]);
 const notes={
   cologne:'Cologne Cathedral · The photo shows a closer view of the cathedral and station. The proxy pulls back to reveal the Rhine.',
   arc:'Arc de Triomphe · The IGN orthophoto is a single overhead view. Follow the position of the roundabout as the camera moves.',
@@ -73,7 +141,7 @@ const notes={
   brussels:'Atomium · The video-only rerun specifies the timing of the camera pullback and passing car. The oncoming car exits at 4.67 s in the proxy, 4.46 s without a photo and 4.38 s with one.'
 };
 function choose(site){
-  resetMain();
+  resetMain();showLabels(site);
   $('title').textContent=site.label;
   $('details').textContent=[site.place,site.coords,site.motion].join('   /   ');
   $('places').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===site.key));
@@ -108,10 +176,15 @@ for(const site of sites){
 }
 function route(){
   if(location.hash==='#credits')$('credits').parentElement.open=true;
+  if(location.hash==='#labels'||location.hash.startsWith('#labels-')){
+    const site=siteOf(location.hash.slice(8));
+    if(site?.pair&&picker.value!==site.key)choose(site);
+    $('labels').scrollIntoView();return;
+  }
   const key=location.hash.slice(5);
   const site=siteOf(key);
   if(location.hash.startsWith('#ref-')&&site?.pair){
-    choose(site);$('references').scrollIntoView();
+    if(picker.value!==site.key)choose(site);$('references').scrollIntoView();
   }else if(key==='luxembourg'||key==='eiffel'){
     $('site').value=key;list();$('archive').scrollIntoView();
   }else if(location.hash==='#video')$('references').scrollIntoView();

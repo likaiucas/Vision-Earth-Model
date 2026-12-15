@@ -13,6 +13,39 @@ def rows(path):
         return list(csv.DictReader(f))
 
 
+def verify_annotations(site,files,web):
+    data=site['labels']
+    assets={}
+    for ext in ('json','mp4','jpg'):
+        url,version=data[ext].split('?v=')
+        assets[ext]=web/url
+        assert version==digest(web/url)[:12]
+    raw=json.loads(assets['json'].read_text(encoding='utf8'))
+    proxy=files[site['pair']['proxy']]
+    assert data['proxy_sha256']==raw['proxy_sha256']==proxy['sha256']
+    fps=24 if data['kind']=='aerial' else 12
+    assert raw['fps']==fps and len(raw['frames'])==5*fps
+    assert raw['display_to_source']==[i*fps//24 for i in range(120)]
+    if fps==24:
+        for name in ('semantic','depth'):
+            entry=files[data[name]]
+            assert entry['site']==site['key'] and digest(web/entry['url'])==entry['sha256']
+    assert cv.imread(str(assets['jpg'])).shape==(360,1920,3)
+    preview=cv.VideoCapture(str(assets['mp4']))
+    original=cv.VideoCapture(str(web/proxy['url']))
+    try:
+        assert abs(preview.get(cv.CAP_PROP_FPS)-24)<.001
+        for i in range(120):
+            ok,row=preview.read()
+            valid,rgb=original.read()
+            assert ok and valid and row.shape==(360,1920,3)
+            assert cv.norm(row[:,:640],rgb,cv.NORM_L1)/rgb.size<6
+        assert not preview.read()[0]
+    finally:
+        original.release()
+        preview.release()
+
+
 def verify():
     pairs=load_pairs()
     web=ROOT/'target/vem-pages'
@@ -27,6 +60,7 @@ def verify():
     assert len(summary)==2*len(KEYS)
     text=(paper/'main.tex').read_text(encoding='utf8')
     for key in KEYS:
+        verify_annotations(next(s for s in manifest['sites'] if s['key']==key),manifest['files'],web)
         assert set(selected[key])==set(pairs[key])
         for role,path in pairs[key].items():
             entry=manifest['files'][selected[key][role]]

@@ -10,7 +10,7 @@
 <body>
 <header><div class="wrap bar">
 <a href="#top" class="logo" aria-label="VEM home"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><g transform="rotate(-28 16 16)"><circle cx="16" cy="16" r="14"/><ellipse cx="16" cy="16" rx="6" ry="14"/><path d="M2 16h28M5 8q11 5 22 0M5 24q11-5 22 0"/></g></svg> VEM</a>
-<nav><a href="#references">Video pairs</a><a href="#images">Images</a><a href="#archive">Archive</a><a class="paper" href="main.pdf">Paper ↗</a></nav>
+<nav><a href="#references">Video pairs</a><a href="#labels">Labels</a><a href="#images">Images</a><a href="#archive">Archive</a><a class="paper" href="main.pdf">Paper ↗</a></nav>
 </div></header>
 <main id="top" class="wrap">
 <div class="intro"><div><div class="tag">Geospatial simulation &nbsp; / &nbsp; Research gallery</div>
@@ -39,10 +39,25 @@
 <p id="encodings" hidden>The two inputs encode the same 120 frames differently. The player shows the video-only input. <a id="proxy_with" download>Download the photo run’s proxy ↓</a></p>
 <p>The photo guides appearance and may show a different angle. Prompts and sampling can vary. Playback covers the first five seconds.</p>
 </section>
-<section id="images"><div class="tag">02 &nbsp; / &nbsp; Single images</div><h2>From map to still</h2>
+<section id="labels" aria-labelledby="labels-title">
+<div class="tag">02 &nbsp; / &nbsp; Earth Proxy</div>
+<div class="line"><h2 id="labels-title">Synchronized labels</h2><select id="label-site" aria-label="Label location"></select></div>
+<p>One observation program sets the camera and scene state for every panel. These annotations belong to the proxy. Check alignment before transferring them to generated images or video.</p>
+<video id="annotation-stream" hidden muted playsinline preload="metadata"></video>
+<div class="panels">
+<div><h3>Proxy RGB</h3><canvas width="640" height="360" aria-label="Original proxy view"></canvas></div>
+<div><h3 id="label-middle"></h3><canvas width="640" height="360" aria-labelledby="label-middle"></canvas></div>
+<div><h3 id="label-last"></h3><canvas width="640" height="360" aria-labelledby="label-last"></canvas></div>
+</div>
+<div id="label-controls" class="controller"><button id="label-play">▶ Play</button><input id="label-seek" type="range" min="0" max="119" step="1" value="60" aria-label="Seek labels and paired videos"><output id="label-time"></output><button id="label-prev" aria-label="Previous frame">←</button><button id="label-next" aria-label="Next frame">→</button></div>
+<div id="legend"></div>
+<p id="label-info"></p>
+<div id="label-files"></div>
+</section>
+<section id="images"><div class="tag">03 &nbsp; / &nbsp; Single images</div><h2>From map to still</h2>
 <p>Open either image to inspect its original resolution. These early tests are separate from the video evaluation.</p>
 <div id="stills"></div></section>
-<section id="archive"><div class="tag">03 &nbsp; / &nbsp; Source files</div>
+<section id="archive"><div class="tag">04 &nbsp; / &nbsp; Source files</div>
 <div class="line"><h2>Media archive</h2><a href="manifest.json" download>Manifest &nbsp; ↓</a></div>
 <p>Original images, videos, depth maps and semantic labels, including earlier experiments. The Eiffel Tower runs use different proxy files. Luxembourg has no completed video-only baseline. Both remain available here as separate downloads. Files marked “Earlier Cologne render” may have incomplete tower geometry or coverage. MKV data is available for download.</p>
 <div class="tools"><select id="site" aria-label="Filter site"><option value="">All locations</option></select><select id="type" aria-label="Media format"><option value="">All media</option><option value="video">Videos · MP4</option><option value="image">Images · JPG / PNG</option><option value="data">Depth & labels · MKV</option></select><input type="search" id="search" aria-label="Search files" placeholder="Find a file or experiment"><output id="count"></output></div>

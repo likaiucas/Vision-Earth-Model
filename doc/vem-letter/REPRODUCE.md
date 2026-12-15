@@ -16,14 +16,24 @@ The Eiffel runs used different proxy files. The Luxembourg platform walk lacks a
 
 ## Rebuild from the research workspace
 
-The public source tree omits private API receipts, generated media, weights and evaluation rasters. The complete workspace additionally contains the original captures, generation records and cached IGN imagery. No generation request is required. Use Python 3.11 or later with OpenCV, NumPy, PyTorch, torchvision, LPIPS, Pillow, ReportLab and PyMuPDF. The LaTeX build uses IEEEtran and Tectonic. LPIPS can fetch weights on first use.
+The public source tree omits private API receipts, generated media, weights and evaluation rasters. The complete workspace additionally contains the original captures, generation records and cached IGN imagery. No generation request is required. Use Python 3.11 or later with OpenCV, NumPy, PyTorch, torchvision, LPIPS, Pillow, ReportLab, PyMuPDF and imageio-ffmpeg. The LaTeX build uses IEEEtran and Tectonic. LPIPS can fetch weights on first use.
 
 1. Run `python scripts/grsl_paired.py` to verify source hashes and completed receipts and compute frame scores. The output directory is `regional-landmarks/grsl/paired`. For archives prepared before image inputs were supported, the image list is absent in the video-only record. A recorded photo must have the exact approved digest. Task identifiers are checked against available query receipts. Never publish the receipts.
 2. Run `python scripts/grsl_real_control.py` for the two-epoch shift control. It uses the same Arc camera and the two historical mosaics. Run `python scripts/grsl_plot.py` and `python scripts/grsl_figures.py`. The latter writes 80 video samples (including five from the second Brussels encoding), five submitted photos, seven stills and six orthophoto crops under `doc/vem-letter/paired-tiff`. It also generates four 600 dpi plates and the five-page atlas. The source CSV records the frame indices and original file hashes. Use `--reuse` only with the matching TIFF masters.
 3. Run `python scripts/vem_overview.py` for Fig. 1. This step needs only ReportLab, PyMuPDF and Pillow. It draws the schematic in `doc/vem-letter/figures/vem-overview.pdf` as vector paths and embedded text, then renders `doc/vem-letter/paired-tiff/plate-vem-overview.tif` at 600 dpi with lossless LZW compression. The schematic does not use experimental frames.
-4. Compile `doc/vem-letter/main.tex` alongside its figures. Run `python scripts/vem_pages.py` from the repository root and then `python scripts/verify_vem_pairs.py` to check website assets, source pixels, frame indices, paper scores and exported PDFs.
+4. Run `python scripts/vem_labels.py` to build Fig. 3 and the synchronized previews. This uses the local capture archive and the street tour annotations. It writes `figures/labels.pdf` and a 600 dpi `paired-tiff/plate-labels.tif` under `doc/vem-letter`.
+5. Compile `doc/vem-letter/main.tex` alongside its figures. Run `python scripts/vem_pages.py` from the repository root and then `python scripts/verify_vem_pairs.py` to check website assets, source pixels, frame indices, paper scores and exported PDFs.
 
 The earlier six-video scripts and files outside the paired output directory document exploratory experiments. They are outside the reported paired comparison.
+
+## Synchronized annotations
+
+[Browse labels](https://likaiucas.github.io/vem-project/#labels-arc) for the five paired routes. Each preview packs RGB and its two annotation panels into a single 1920 × 360 frame. The MP4 preview uses lossy compression. For measurements use the JSON and lossless FFV1 files linked under the viewer. The manifest records the paired proxy hash and file references.
+
+* For aerial views the builder compares camera poses, intrinsics, map digest and render settings against the submitted capture. It checks the nearest source frame for every RGB sample at 160 × 90. The label runs are separate renders with the same camera. The Sydney preview uses the preserved-coverage capture. Semantic colors come from OSM tags and mesh classes. JSON includes the RGB palette. Axial depth is an unsigned 16-bit value in 0.1 m units. Mask out 65535 before scaling. Missing geometry and tag errors can affect annotations.
+* Each street display frame i maps to source state floor(i/2). JSON includes the explicit index map, intrinsics, poses, actor IDs, projected boxes, 3D bounds, positions and headings. Local axes are east, up and north in meters. The renderer clips projected boxes without testing occlusion. An actor track can continue outside the field of view. Riders and bicycles have separate boxes and share the same anchor.
+
+Both types of labels describe the programmed proxy. Generated imagery can shift boundaries, change motion or introduce objects. Validate alignment before using these labels for generated pixels.
 
 ## Interpretation
 

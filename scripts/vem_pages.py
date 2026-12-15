@@ -10,6 +10,7 @@ from zipfile import ZIP_STORED, ZipFile
 import cv2 as cv
 import aerial_contours as ac
 from vem_pairs import load_pairs
+import vem_labels
 
 ROOT = ac.ROOT
 DOC = ROOT/'doc/vem-letter'
@@ -78,12 +79,14 @@ def build():
             files.append(entry)
     sites=[]
     pairs=load_pairs()
+    annotations=vem_labels.build(pairs,table)
     with (REG/'grsl/paired/summary.csv').open(newline='') as stream:
         scores={(r['site'],r['condition']):round(float(r['adjusted_cps'])*100,2)
                 for r in csv.DictReader(stream)}
     for key,(label,place,motion,coords) in LOCATIONS.items():
         site=dict(key=key,label=label,place=place,motion=motion,coords=coords)
         if key in pairs:
+            site['labels']=annotations[key]
             site['pair']={role:table[p] for role,p in pairs[key].items()}
             site['scores']={role:scores[key,role] for role in ('without','with')}
             for role in ('proxy','with','without'):
@@ -130,6 +133,8 @@ def package():
     allowed={'app.js','gallery.js','index.html','style.css','manifest.json','.nojekyll',*DOCUMENTS}
     data=json.loads((OUT/'manifest.json').read_text(encoding='utf-8'))
     allowed.update(e[k] for e in data['files'] for k in ('url','poster') if k in e)
+    allowed.update(s['labels'][ext].split('?')[0] for s in data['sites'] if 'labels' in s
+                   for ext in ('mp4','jpg','json'))
     assert allowed=={p.relative_to(OUT).as_posix() for p in paths}
     archive=ROOT/'target/vem-github-pages.zip'
     with ZipFile(archive,'w',ZIP_STORED) as z:
