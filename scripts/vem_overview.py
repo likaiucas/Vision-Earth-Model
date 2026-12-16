@@ -193,10 +193,10 @@ def scene(x,y,rich):
 
 
 def overview():
-    # Keep the section titles and hit areas aligned with main.tex.
-    for x,title in [(115,'II-A  Earth Proxy construction'),
-                    (296,'II-C  Color rendering'),
-                    (436,'II-F  Image and video synthesis')]:
+    # Use the same plain titles as the corresponding subsections in main.tex.
+    for x,title in [(115,'Earth Proxy construction'),
+                    (312.5,'Color rendering'),
+                    (448,'Image and video synthesis')]:
         label(x,174,title,8.8,navy,True,True)
     for x,sub in [(49,'OpenStreetMap (OSM)'),(174,'Scene via OSM2World'),
                   (312.5,'Frame or sequence'),(461.5,'Texture and lighting')]:
@@ -211,16 +211,16 @@ def overview():
     label(386.5,126,'Prompt',7.3,navy,True,True)
     # Program -> scene.  Annotations leave the renderer along their own branch.
     rect(0,34,146,39,'#e1f2ee')
-    label(8,58,'II-B  Observation program',8.7,teal,True)
+    label(8,58,'Observation program',8.7,teal,True)
     label(8,43,'Flight path and camera pose',8.0,ink)
     arrow([(129,73),(129,86),(142,95)],teal)
     rect(151,34,145,39,paper)
-    label(159,58,'II-D  Proxy annotations',8.7,navy,True)
+    label(159,58,'Proxy annotations',8.7,navy,True)
     label(159,43,'Depth and semantic maps',8,ink)
     dot(243,118,1.6,navy)
     arrow([(243,117),(243,74)],navy)
     rect(301,34,215,39,'#fff2de')
-    label(310,58,'II-E  Photo retrieval',8.7,gold,True)
+    label(310,58,'Photo retrieval',8.7,gold,True)
     label(310,43,'Agent checks site and viewpoint',7.9,ink)
     # Small stack of candidate images.
     rect(473,45,28,21,'#be975e')
@@ -239,9 +239,9 @@ def overview():
     for x in (172,344):
         line([(x,2),(x,22)],'#a9bcc6',.7)
     for x,title,detail in [
-            (86,'III-A  Geographic appearance','Compare with a held-out orthophoto'),
-            (258,'III-B  Contour preservation','Compare edges with the proxy'),
-            (430,'III-C  Temporal order','Forward and reversed sequences')]:
+            (86,'Geographic appearance','Compare with a held-out orthophoto'),
+            (258,'Contour preservation','Compare edges with the proxy'),
+            (430,'Temporal order','Forward and reversed sequences')]:
         label(x,15,title,8.5,teal,True,True)
         label(x,3,detail,7.5,ink,False,True)
 

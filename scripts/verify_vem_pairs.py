@@ -49,24 +49,26 @@ def verify_annotations(site,files,web):
 
 
 def verify_overview(pdf):
-    """Check the printed Fig. 1 headings and the links to their actual subsections."""
+    """Verify that Fig. 1 repeats the subsection names as plain text."""
     import pymupdf
     with pymupdf.open(pdf) as doc:
         first=doc[0]
-        links={link['nameddest']:link for link in first.get_links()
-               if link.get('nameddest','').startswith('subsection.')}
-        toc=doc.get_toc()
-        for number,roman,count in [(2,'II',6),(3,'III',3)]:
-            for i in range(1,count+1):
-                letter=chr(64+i)
-                link=links[f'subsection.{number}.{i}']
-                target=doc[link['page']]
-                prefix=roman+'-'+letter+' '
-                lines=[' '.join(s.split()) for s in first.get_text(clip=link['from']).splitlines()]
-                title,=[s[len(prefix):] for s in lines if s.startswith(prefix)]
-                assert [2,title,target.number+1] in toc, (prefix,title)
-                assert target.search_for(f'{letter}. {title}'), (prefix,title)
-        print('All nine Figure 1 headings match their links, bookmarks and subsections.')
+        top=first.search_for('Project gallery')[0].y1
+        bottom=first.search_for('Fig. 1.')[0].y0
+        area=pymupdf.Rect(0,top,first.rect.width,bottom)
+        assert not any(area.intersects(link['from']) for link in first.get_links())
+        lines=first.get_text(clip=area).splitlines()
+        section=0
+        count=0
+        for level,title,page in doc.get_toc():
+            if level==1:
+                section+=1
+            if level==2 and section in (2,3):
+                assert lines.count(title)==1, title
+                assert doc[page-1].search_for(title), title
+                count+=1
+        assert count==9
+        print('All nine Figure 1 titles match the subsections and have no link overlays.')
 
 
 def verify():
