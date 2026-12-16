@@ -48,10 +48,32 @@ def verify_annotations(site,files,web):
         preview.release()
 
 
+def verify_overview(pdf):
+    """Check the printed Fig. 1 headings and the links to their actual subsections."""
+    import pymupdf
+    with pymupdf.open(pdf) as doc:
+        first=doc[0]
+        links={link['nameddest']:link for link in first.get_links()
+               if link.get('nameddest','').startswith('subsection.')}
+        toc=doc.get_toc()
+        for number,roman,count in [(2,'II',6),(3,'III',3)]:
+            for i in range(1,count+1):
+                letter=chr(64+i)
+                link=links[f'subsection.{number}.{i}']
+                target=doc[link['page']]
+                prefix=roman+'-'+letter+' '
+                lines=[' '.join(s.split()) for s in first.get_text(clip=link['from']).splitlines()]
+                title,=[s[len(prefix):] for s in lines if s.startswith(prefix)]
+                assert [2,title,target.number+1] in toc, (prefix,title)
+                assert target.search_for(f'{letter}. {title}'), (prefix,title)
+        print('All nine Figure 1 headings match their links, bookmarks and subsections.')
+
+
 def verify():
     pairs=load_pairs()
     web=ROOT/'target/vem-pages'
     paper=ROOT/'doc/vem-letter'
+    verify_overview(paper/'main.pdf')
     tiff=paper/'paired-tiff'
     data=ROOT/'regional-landmarks/grsl/paired'
     manifest=json.loads((web/'manifest.json').read_text(encoding='utf8'))

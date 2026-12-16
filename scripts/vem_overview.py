@@ -193,11 +193,13 @@ def scene(x,y,rich):
 
 
 def overview():
-    for x,title,sub in [(49,'Map data','OpenStreetMap'),
-                        (174,'Earth Proxy','3D scene via OSM2World'),
-                        (312.5,'RGB rendering','Frame or sequence'),
-                        (461.5,'Image or video','Gemini or MiniMax-H3')]:
-        label(x,174,title,10.1,navy,True,True)
+    # Keep the section titles and hit areas aligned with main.tex.
+    for x,title in [(115,'II-A  Earth Proxy construction'),
+                    (296,'II-C  RGB rendering'),
+                    (436,'II-F  Image and video synthesis')]:
+        label(x,174,title,8.8,navy,True,True)
+    for x,sub in [(49,'OpenStreetMap data'),(174,'3D scene via OSM2World'),
+                  (312.5,'Frame or sequence'),(461.5,'Gemini or MiniMax-H3')]:
         label(x,161,sub,8.1,muted,False,True)
     plan()
     city()
@@ -209,17 +211,17 @@ def overview():
     label(386.5,126,'Prompt',7.3,navy,True,True)
     # Program -> scene.  Annotations leave the renderer along their own branch.
     rect(0,34,146,39,'#e1f2ee')
-    label(8,58,'Observation program',8.7,teal,True)
+    label(8,58,'II-B  Observation program',8.7,teal,True)
     label(8,43,'Flight path and camera pose',8.0,ink)
     arrow([(129,73),(129,86),(142,95)],teal)
     rect(151,34,145,39,paper)
-    label(159,58,'Proxy annotations',8.7,navy,True)
+    label(159,58,'II-D  Proxy annotations',8.7,navy,True)
     label(159,43,'Depth and semantic maps',8,ink)
     dot(243,118,1.6,navy)
     arrow([(243,117),(243,74)],navy)
     rect(301,34,215,39,'#fff2de')
-    label(310,58,'Retrieval agent',8.7,gold,True)
-    label(310,43,'Check site identity and viewpoint',7.9,ink)
+    label(310,58,'II-E  Photo retrieval',8.7,gold,True)
+    label(310,43,'Agent checks site and viewpoint',7.9,ink)
     # Small stack of candidate images.
     rect(473,45,28,21,'#be975e')
     rect(476,41,29,22,white)
@@ -234,11 +236,14 @@ def overview():
     arrow([(387,73),(387,115.5)],gold,True,4)
     label(391,78,'Optional site photo',7.5,gold,True)
     line([(0,26),(516,26)],'#a9bcc6',.7)
-    label(0,10,'Geometry',8.6,teal,True)
-    label(54,10,'CPS compares output and proxy contours',7.8,ink)
-    line([(236,5),(236,20)],'#a9bcc6',.7)
-    label(246,10,'Appearance',8.6,teal,True)
-    label(310,10,'LPIPS compares output and held-out imagery',7.8,ink)
+    for x in (172,344):
+        line([(x,2),(x,22)],'#a9bcc6',.7)
+    for x,title,detail in [
+            (86,'III-A  Geographic appearance','LPIPS against a held-out orthophoto'),
+            (258,'III-B  Contour preservation','CPS against the proxy contours'),
+            (430,'III-C  Temporal order','Forward and reversed sequences')]:
+        label(x,15,title,8.5,teal,True,True)
+        label(x,3,detail,7.5,ink,False,True)
 
 
 def build():
