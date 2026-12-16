@@ -143,6 +143,13 @@ def sequence_plate():
     c.save()
 
 
+def still_bounds(key,w,h):
+    cx,cy={'arc':(.50,.54),'eiffel':(.47,.43),'sydney':(.51,.51)}[key]
+    frac=.58 if key=='sydney' else .49
+    dy=frac*w*41/84/h
+    return (cx-frac/2,cy-dy/2,cx+frac/2,cy+dy/2)
+
+
 def print_figures():
     # Never reuse a stale proxy or generated master when the still selection changes.
     for key,(_,paths) in load_stills().items():
@@ -161,15 +168,13 @@ def print_figures():
             label(c,x,91,84,12,labels[k],7.9, PAPER if not k else '#e0f2ee',INK if not k else TEAL)
             tile(c,comparison(key,role),x,43,84,47.5)
         # Local crops show a feature at greater magnification, with the crop indicated.
-        cx,cy={'arc':(.50,.54),'eiffel':(.47,.43),'sydney':(.51,.51)}[key]
         for k,role in enumerate(['proxy','gemini']):
             x=j*171.5+k*85
             path=comparison(key,role)
             with Image.open(path) as im:
                 w,h=im.size
-                frac=.58 if key=='sydney' else .49
-                dy=frac*w*41/84/h
-                bounds=(cx-frac/2,cy-dy/2,cx+frac/2,cy+dy/2)
+                bounds=still_bounds(key,w,h)
+                frac,dy=bounds[2]-bounds[0],bounds[3]-bounds[1]
                 crop=im.crop(tuple(round(v*s) for v,s in zip(bounds,(w,h,w,h))))
                 factor=min(84/w,47.5/h)
                 for col,lw in [('#142d3b',1.6),('#ffe267',.9)]:
@@ -196,6 +201,8 @@ def export_tiffs(names=('sequences','stills','arc','arc-traces')):
     for name in names:
         source=(DOC if name=='arc-traces' else FIG)/(name+'.pdf')
         with pymupdf.open(source) as pdf:
+            if name=='stills':
+                pdf[0].get_pixmap(dpi=288).save(DOC/'regional-details.png')
             pix=pdf[0].get_pixmap(dpi=600,alpha=False)
             im=Image.frombytes('RGB',(pix.width,pix.height),pix.samples)
             im.save(TIFF/('plate-'+name+'.tif'),compression='tiff_lzw',dpi=(600,600))

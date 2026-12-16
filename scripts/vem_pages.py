@@ -49,6 +49,14 @@ def digest(path):
         return hashlib.file_digest(f,'sha256').hexdigest()
 
 
+def publish_paper(html):
+    """Keep main.pdf for existing links and use a distinct download name per revision."""
+    source=OUT/'main.pdf'
+    filename=f'VEM-{digest(source)[:12]}.pdf'
+    shutil.copyfile(source,OUT/filename)
+    return html.replace('"main.pdf"',f'"{filename}"')
+
+
 def build():
     media=OUT/'media'
     media.mkdir(parents=True,exist_ok=True)
@@ -124,7 +132,10 @@ def build():
         html=html.replace(f'"{f}"',f'"{f}?v={digest(OUT/f)[:12]}"')
     for f, source in DOCUMENTS.items():
         shutil.copyfile(source,OUT/f)
-        html=html.replace(f'"{f}"',f'"{f}?v={digest(OUT/f)[:12]}"')
+        if f=='main.pdf':
+            html=publish_paper(html)
+        else:
+            html=html.replace(f'"{f}"',f'"{f}?v={digest(OUT/f)[:12]}"')
     (OUT/'index.html').write_text(html,encoding='utf-8')
     wanted={e[k] for e in files for k in ('url','poster') if k in e}
     for path in media.glob('*-60.jpg'):
@@ -135,10 +146,13 @@ def build():
 
 
 def package():
-    paths=sorted(p for p in OUT.rglob('*') if p.is_file())
+    revision=f"VEM-{digest(OUT/'main.pdf')[:12]}.pdf"
+    # Keep prior downloads out of the current offline bundle.
+    paths=sorted(p for p in OUT.rglob('*') if p.is_file()
+                 and (not p.match('VEM-????????????.pdf') or p.name==revision))
     assert sum(p.stat().st_size for p in paths)<10**9
     assert all(p.stat().st_size<100*1024**2 for p in paths)
-    allowed={'app.js','gallery.js','index.html','style.css','manifest.json','.nojekyll',*DOCUMENTS}
+    allowed={'app.js','gallery.js','index.html','style.css','manifest.json','.nojekyll',revision,*DOCUMENTS}
     data=json.loads((OUT/'manifest.json').read_text(encoding='utf-8'))
     allowed.update(e[k] for e in data['files'] for k in ('url','poster') if k in e)
     allowed.update(s['labels'][ext].split('?')[0] for s in data['sites'] if 'labels' in s

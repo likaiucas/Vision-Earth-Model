@@ -71,6 +71,37 @@ def verify_overview(pdf):
         print('All nine Figure 1 titles match the subsections and have no link overlays.')
 
 
+def verify_paper_stills(pdf,stills):
+    """Check the final PDF pixels, including the enlargements, against each selected source."""
+    import pymupdf
+    from PIL import Image
+    from grsl_figures import still_bounds
+
+    with pymupdf.open(pdf) as doc:
+        page,=[page for page in doc if len(page.search_for('Gemini output'))>=3]
+        images=page.get_image_info(xrefs=True)
+        for site,city in [('arc','Arc de Triomphe'),('eiffel','Eiffel Tower'),('sydney','Opera House')]:
+            heading,=[b for b in page.get_text('blocks') if city in b[4] and b[4].startswith('(')]
+            x=(heading[0]+heading[2])/2
+            cells=[im for im in images if im['bbox'][1]>heading[3] and abs((im['bbox'][0]+im['bbox'][2])/2-x)<80]
+            assert len(cells)==4, (site,len(cells))
+            cells.sort(key=lambda im:im['bbox'][1])
+            cells=[im for row in (cells[:2],cells[2:]) for im in sorted(row,key=lambda cell:cell['bbox'][0])]
+            for i,cell in enumerate(cells):
+                role=('proxy','gemini')[i%2]
+                pixels=pymupdf.Pixmap(doc,cell['xref'])
+                with Image.open(stills[site][1][role]) as src:
+                    expected=src.convert('RGB')
+                    if i<2:
+                        expected.thumbnail((700,396),Image.Resampling.LANCZOS)
+                    else:
+                        w,h=expected.size
+                        bounds=still_bounds(site,w,h)
+                        expected=expected.crop(tuple(round(v*z) for v,z in zip(bounds,(w,h,w,h))))
+                    assert expected.size==(pixels.width,pixels.height) and expected.tobytes()==pixels.samples, (site,role,i)
+    print('Figure 4 full views and insets match the submitted proxies and Gemini results.')
+
+
 def verify():
     pairs=load_pairs()
     web=ROOT/'target/vem-pages'
@@ -87,6 +118,10 @@ def verify():
     verify_annotations(orbit,manifest['files'],web)
     sources=rows(tiff/'sources.csv')
     stills=load_stills()
+    verify_paper_stills(paper/'main.pdf',stills)
+    revision=f"VEM-{digest(paper/'main.pdf')[:12]}.pdf"
+    assert revision in (web/'index.html').read_text(encoding='utf8')
+    assert digest(web/revision)==digest(paper/'main.pdf')
     expected={(site,role) for site,(_,paths) in stills.items() for role in paths if role!='proxy'}
     for item in manifest['stills']:
         site,model=item['key'],item['model'].lower()
