@@ -10,7 +10,7 @@
 <body>
 <header><div class="wrap bar">
 <a href="#top" class="logo" aria-label="VEM home"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><g transform="rotate(-28 16 16)"><circle cx="16" cy="16" r="14"/><ellipse cx="16" cy="16" rx="6" ry="14"/><path d="M2 16h28M5 8q11 5 22 0M5 24q11-5 22 0"/></g></svg> VEM</a>
-<nav><a href="#references">Video pairs</a><a href="#labels">Labels</a><a href="#images">Images</a><a href="#archive">Archive</a><a class="paper" href="main.pdf">Paper ↗</a></nav>
+<nav><a href="#references">Video pairs</a><a href="#events">Events</a><a href="#labels">Labels</a><a href="#images">Images</a><a href="#archive">Archive</a><a class="paper" href="main.pdf">Paper ↗</a></nav>
 </div></header>
 <main id="top" class="wrap">
 <div class="intro"><div><div class="tag">Geospatial simulation &nbsp; / &nbsp; Research gallery</div>
@@ -55,6 +55,27 @@
 <p id="label-info"></p>
 <div id="label-files"></div>
 </section>
+<section id="events" aria-labelledby="event-title">
+<div class="tag">Scene programming &nbsp; / &nbsp; Luxembourg Gare Centrale</div>
+<h2 id="event-title">A train arrives as the camera follows a pedestrian</h2>
+<p>The coding agent places three pedestrians on the platform and a train on the adjacent track. It sets the train’s braking profile and moves the camera with the lead walker. Scrub the proxy to see how the same scene state produces boxes and tracks.</p>
+<video hidden muted playsinline id="event-stream" preload="metadata"></video>
+<div class="event-panels">
+<div><h3>Earth Proxy</h3><canvas width="640" height="360" aria-label="Platform scene"></canvas></div>
+<div><h3>Projected boxes</h3><canvas width="640" height="360" aria-label="Box for each instance"></canvas></div>
+<div><h3>Tracks · north up</h3><canvas width="640" height="360" aria-label="Train and pedestrian tracks"></canvas></div>
+</div>
+<div class="controller"><button id="event-play">▶ Play</button><input type="range" min="0" max="59" value="30" id="event-seek" aria-label="Seek station event"><output id="event-time"></output><button id="event-stop">Show stop</button></div>
+<div class="event-stats">
+<div>Train speed<strong id="train-speed"></strong></div>
+<div>Train travel<strong id="train-distance"></strong></div>
+<div>Lead walker travel<strong id="walker-distance"></strong></div>
+<div>Camera elevation<strong id="camera-elevation"></strong></div>
+</div>
+<p>These values come from the program at each of 60 states sampled at 12 Hz. Solid lines show past motion and dashes show the remaining route. Projected boxes do not test occlusion.</p>
+<div class="event-links"><a href="https://github.com/likaiucas/Vision-Earth-Model/blob/main/examples/street/luxembourg-gare.json">Scene program ↗</a><a href="https://github.com/likaiucas/Vision-Earth-Model/blob/main/scripts/StreetTour.java">Actor models ↗</a><a id="event-data" download>2D &amp; 3D boxes, tracks and poses ↓</a><a id="event-video" download>Preview MP4 ↓</a></div>
+<p>Other scripted events &nbsp; <a href="#labels-liege">Cyclists and walkers in Liège</a> &nbsp; · &nbsp; <a href="#labels-brussels">Oncoming traffic in Brussels</a></p>
+</section>
 <section id="images"><div class="tag">03 &nbsp; / &nbsp; Single images</div><h2>From map to still</h2>
 <p>Open either image to inspect its original resolution. These single-image comparisons are separate from the video evaluation.</p>
 <div id="stills"></div></section>
@@ -64,6 +85,6 @@
 <div class="tools"><select id="site" aria-label="Filter site"><option value="">All locations</option></select><select id="type" aria-label="Media format"><option value="">All media</option><option value="video">Videos · MP4</option><option value="image">Images · JPG / PNG</option><option value="data">Depth & labels · MKV</option></select><input type="search" id="search" aria-label="Search files" placeholder="Find a file or experiment"><output id="count"></output></div>
 <div id="files"></div><div class="paging"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
 </section>
-<footer><h3>Sources and attribution</h3><p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Geometry rendered with <a href="https://osm2world.org/">OSM2World</a>. Generated imagery may depart from the mapped location. The paper evaluates the three aerial routes. The gallery also includes an illustrative Eiffel Tower orbit and two street routes with box and track annotations.</p>
+<footer><h3>Sources and attribution</h3><p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Geometry rendered with <a href="https://osm2world.org/">OSM2World</a>. Generated imagery may depart from the mapped location. The paper evaluates the three aerial routes. The gallery also includes an illustrative Eiffel Tower orbit and three street events with box and track annotations.</p>
 <details><summary>Photographs and orthophotos</summary><div id="credits"></div></details>
 </footer></main></body></html>

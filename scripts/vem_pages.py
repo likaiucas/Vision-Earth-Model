@@ -57,6 +57,19 @@ def publish_paper(html):
     return html.replace('"main.pdf"',f'"{filename}"')
 
 
+def station_event(table):
+    """The station has one proxy, with no paired generator comparison."""
+    root=ST/'luxembourg-gare'
+    proxy=root/'photo-reference/reference.mp4'
+    meta=json.loads((root/'tour/annotations.json').read_text())
+    route=json.loads((root/'route.json').read_text(encoding='utf8'))
+    if meta['route']!=route:
+        raise ValueError('The station program does not match the recording')
+    labels,_=vem_labels.make('luxembourg',proxy,table)
+    labels['rgb']=table[proxy]
+    return dict(labels=labels,program=route)
+
+
 def build():
     media=OUT/'media'
     media.mkdir(parents=True,exist_ok=True)
@@ -123,6 +136,7 @@ def build():
             for key,(_,paths) in load_stills().items()
             for role,model in [('gemini','Gemini'),('gpt','GPT')] if role in paths]
     data=dict(files=files,sites=sites,stills=[dict(key=k,model=m,pair=[table[a],table[b]]) for k,m,a,b in stills])
+    data["station"]=station_event(table)
     (OUT/'gallery.js').write_text('window.VEM='+json.dumps(data,ensure_ascii=False)+';',encoding='utf-8')
     (OUT/'manifest.json').write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
     html=(SITE/'index.html').read_text(encoding='utf-8')
@@ -157,6 +171,7 @@ def package():
     allowed.update(e[k] for e in data['files'] for k in ('url','poster') if k in e)
     allowed.update(s['labels'][ext].split('?')[0] for s in data['sites'] if 'labels' in s
                    for ext in ('mp4','jpg','json'))
+    allowed.update(data["station"]["labels"][ext].split("?")[0] for ext in ("mp4","jpg","json"))
     assert allowed=={p.relative_to(OUT).as_posix() for p in paths}
     archive=ROOT/'target/vem-github-pages.zip'
     with ZipFile(archive,'w',ZIP_STORED) as z:

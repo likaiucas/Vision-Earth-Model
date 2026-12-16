@@ -116,6 +116,14 @@ def city():
     for x,y in [(9,-11),(11,-14),(17,-23),(-11,9),(-14,6),(-8,15)]:
         a,b=uv(x,y,4)
         dot(a,b,2.6,'#579875')
+    # Instances added by the scene program. The mapped base stays fixed.
+    box(14,-2,8,4,4,'#ffa73b','#db7421','#bd5120')
+    box(16,-1.8,4,3.6,5.7,'#ffce79','#305268','#305268')
+    arrow([uv(23,0,4),uv(31,0,4)],coral,False,3)
+    for x,y in [(-4,-17),(-4,-22)]:
+        a,b=uv(x,y,2.4)
+        line([(a,b),(a,b+5)],navy,1.65)
+        dot(a,b+6.2,1.45,coral)
     # Camera path, pose and view cone.
     line([(184,141),(157,115)],teal,.75,True)
     line([(184,141),(191,109)],teal,.75,True)
@@ -169,6 +177,15 @@ def scene(x,y,rich):
                 rect(a,-w,b-a,2*w,'#b64636')
         c.restoreState()
     dot(0,0,21,asphalt)
+    # The same two vehicles in the color proxy and synthesis diagram.
+    for angle,col in [(12,'#f79427'),(160,'#2a83b1')]:
+        c.saveState()
+        c.rotate(angle)
+        rect(15,-3,4,6,col)
+        rect(15.5,-1.4,3,2.8,'#284354')
+        if not rich:
+            arrow([(17,4),(14.6,9)],'#ffe8a3',False,2.9)
+        c.restoreState()
     if rich:
         for r in (14,17.5,20.5):
             c.setStrokeColor(HexColor('#e8e2c7'))
@@ -176,7 +193,7 @@ def scene(x,y,rich):
             c.setDash(1.5,1.7)
             c.circle(0,0,r,stroke=1,fill=0)
         c.setDash()
-        for angle,col in [(12,'#b3c8cf'),(75,'#fafaf2'),(160,'#cf7852'),(231,'#f1f2ea'),(280,'#344655')]:
+        for angle,col in [(75,'#fafaf2'),(231,'#f1f2ea'),(280,'#344655')]:
             c.saveState()
             c.rotate(angle)
             rect(14.9,-1.65,1.7,3.3,col)
@@ -211,20 +228,19 @@ def overview():
     label(386.5,126,'Prompt',7.3,navy,True,True)
     # Program -> scene.  Annotations leave the renderer along their own branch.
     rect(0,34,146,39,'#e1f2ee')
-    label(8,61,'Flight program',8.7,teal,True)
-    label(8,49.5,'Set final elevation in meters',7.8,ink)
-    c.setFont('Courier-Bold',8.3)
-    fill(teal)
-    c.drawString(8,38,'end_position[2] = 195')
+    label(7,61,'Scene programming',8.7,teal,True)
+    label(7,49.5,'Coding agent adds actors,',7.65,ink)
+    label(7,39,'sets paths and directs camera',7.65,ink)
     arrow([(129,73),(129,86),(142,95)],teal)
     rect(151,34,145,39,paper)
-    label(159,58,'Proxy annotations',8.7,navy,True)
-    label(159,43,'Depth and semantic maps',8,ink)
+    label(158,61,'Proxy annotations',8.7,navy,True)
+    label(158,49.5,'Actor tracks and boxes',7.65,ink)
+    label(158,39,'Depth and semantic maps',7.65,ink)
     dot(243,118,1.6,navy)
     arrow([(243,117),(243,74)],navy)
     rect(301,34,215,39,'#fff2de')
     label(310,58,'Photo retrieval',8.7,gold,True)
-    label(310,43,'Agent checks site and viewpoint',7.9,ink)
+    label(310,43,'Match site and viewpoint',7.9,ink)
     # Small stack of candidate images.
     rect(473,45,28,21,'#be975e')
     rect(476,41,29,22,white)

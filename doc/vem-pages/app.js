@@ -269,3 +269,63 @@ for(const [subject,credit,url] of sources){
 }
 node('p',$('credits'),'Reference photographs include resized and cropped copies. Source licenses apply to the respective files.');
 
+
+// All event panels use a single decoded frame. Display samples repeat each source state twice.
+function stationPlayer({program,labels}){
+  const train=program.traffic.find(a=>a.mode==='train');
+  const video=$('event-stream'),seek=$('event-seek'),play=$('event-play');
+  const panels=document.querySelectorAll('.event-panels canvas');
+  $('event-data').href=labels.json;
+  $('event-video').href=labels.mp4;
+  const fps=12,last=Number(seek.max);
+  function show(i){
+    i=Math.max(0,Math.min(last,i));
+    const p=i/last,t=i/fps;
+    const speed=train.speed_mps+(train.end_speed_mps-train.speed_mps)*p;
+    const keys=program.camera_keyframes;
+    const b=keys.findIndex((k,j)=>j>0&&p<=k.progress);
+    const start=keys[b-1],end=keys[b];
+    const u=(p-start.progress)/(end.progress-start.progress);
+    const h=start.follow_camera_m[1]+(end.follow_camera_m[1]-start.follow_camera_m[1])*u*u*(3-2*u);
+    $('train-speed').textContent=speed.toFixed(2)+' m/s';
+    $('train-distance').textContent=(t*(train.speed_mps+speed)/2).toFixed(2)+' m';
+    $('walker-distance').textContent=(t*program.speed_mps).toFixed(2)+' m';
+    $('camera-elevation').textContent=h.toFixed(2)+' m';
+    $('event-time').textContent=t.toFixed(2)+' s';
+    seek.value=i;
+  }
+  function paint(source){
+    panels.forEach((c,j)=>c.getContext('2d').drawImage(source,j*640,0,640,360,0,0,640,360));
+  }
+  function draw(time){
+    if(video.readyState<2||video.seeking)return;
+    paint(video);
+    show(Math.floor(time*fps+0.0001));
+  }
+  function jump(i){
+    video.pause();show(i);
+    video.currentTime=(i+.1)/fps;
+  }
+  const poster=new Image();
+  poster.onload=()=>{if(video.readyState<2&&Number(seek.value)===30)paint(poster)};
+  poster.src=labels.jpg;
+  video.onloadedmetadata=()=>jump(Number(seek.value));
+  video.onseeked=()=>draw(video.currentTime);
+  video.onplay=()=>{play.textContent='Ⅱ Pause'};
+  video.onpause=()=>{play.textContent='▶ Play'};
+  video.onended=()=>draw(last/fps);
+  if(video.requestVideoFrameCallback){
+    const tick=(_,meta)=>{if(!video.paused)draw(meta.mediaTime);video.requestVideoFrameCallback(tick)};
+    video.requestVideoFrameCallback(tick);
+  }else video.ontimeupdate=()=>draw(video.currentTime);
+  play.onclick=async()=>{
+    if(!video.paused){video.pause();return}
+    if(Number(seek.value)===last)jump(0);
+    try{await video.play()}catch{play.textContent='Retry'}
+  };
+  $('event-stop').onclick=()=>jump(last);
+  seek.oninput=()=>jump(Number(seek.value));
+  show(30);
+  video.src=labels.mp4;
+}
+stationPlayer(window.VEM.station);

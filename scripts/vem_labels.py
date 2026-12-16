@@ -37,12 +37,14 @@ def orbit_files():
     return paths
 
 
-TOURS = {'liege': 'liege-b3', 'brussels': 'brussels-atomium'}
+TOURS = {'luxembourg': 'luxembourg-gare', 'liege': 'liege-b3', 'brussels': 'brussels-atomium'}
 CLASSES = dict(Building='e0614d', Road='f6cc5f', Rail='af80ed', Water='3a8bdd',
                Vegetation='51b369', Paved='adadad', Terrain='7e664d', Other='ededed',
                Background='000000')
 # Each cyclist and bicycle share a world anchor but have separate 2-D boxes.
 TRACKS = {
+    'luxembourg': [('walker-01','Lead walker'), ('train-01','Train'),
+                   ('person-02','Walker 2'), ('person-03','Walker 3')],
     'brussels': [('vehicle-01','Lead car'), ('car-02','Oncoming car'),
                  ('person-02','Walker 2'), ('person-03','Walker 3')],
     'liege': [('rider-01','Rider 1'), ('cyclist-02','Rider 2'),

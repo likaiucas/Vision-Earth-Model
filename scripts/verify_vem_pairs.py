@@ -88,7 +88,10 @@ def verify_flight_edit(pdf):
     stats=measure(folder)
     assert stats==record['measurements']
     with pymupdf.open(pdf) as doc:
-        assert doc[0].search_for('end_position[2] = 195')
+        assert doc[0].search_for('Scene programming')
+        assert doc[0].search_for('coding agent')
+        assert any(link.get('uri','').endswith('/vem-project/#events')
+                   for page in doc for link in page.get_links())
         page,=[p for p in doc if p.search_for('Descending flight')]
         text=' '.join(page.get_text().split())
         a,b=stats
@@ -139,6 +142,28 @@ def verify_paper_stills(pdf,stills):
     print('Figure 4 full views and insets match the submitted proxies and Gemini results.')
 
 
+def verify_station(manifest,web):
+    from street_tour import camera_track
+    item=manifest['station']
+    verify_annotations(item,manifest['files'],web)
+    meta=json.loads((web/item['labels']['json'].split('?')[0]).read_text(encoding='utf8'))
+    route=item['program']
+    src=ROOT/'street-tours/luxembourg-gare'
+    assert route==json.loads((src/'route.json').read_text(encoding='utf8'))
+    assert meta['source_sha256_rgb']==digest(src/'tour/street-tour.mp4')
+    train,=[a for a in route['traffic'] if a['mode']=='train']
+    assert (train['speed_mps'],train['end_speed_mps'])==(4.8,0)
+    expected={'walker-01','person-02','person-03','train-01'}
+    assert set(meta['trajectories'])==expected
+    for frame,pose in zip(meta['frames'],camera_track(route,60),strict=True):
+        assert math.isclose(frame['camera']['eye_xyz_m'][1],pose[1],abs_tol=1e-6)
+        assert set(frame['actors'])==expected
+        for key,actor in frame['actors'].items():
+            assert actor['position_xyz_m']==meta['trajectories'][key][frame['frame_index']]['position_xyz_m']
+            assert len(actor['bbox_2d_xyxy_px'])==4 and len(actor['bbox_world_xyzxyz_m'])==6
+    print('Station program, four actors, tracked camera and 120 preview frames agree.')
+
+
 def verify():
     pairs=load_pairs()
     web=ROOT/'target/vem-pages'
@@ -148,6 +173,7 @@ def verify():
     tiff=paper/'paired-tiff'
     data=ROOT/'regional-landmarks/grsl/paired'
     manifest=json.loads((web/'manifest.json').read_text(encoding='utf8'))
+    verify_station(manifest,web)
     selected={s['key']:s['pair'] for s in manifest['sites'] if 'pair' in s}
     assert tuple(selected)==KEYS
     orbit=next(s for s in manifest['sites'] if s['key']=='eiffel')

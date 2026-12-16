@@ -26,6 +26,18 @@ The public source tree omits private API receipts, generated media, weights and 
 
 The earlier six-video scripts and files outside the paired output directory document exploratory experiments. They are outside the reported paired comparison.
 
+## Scene programming
+
+The [station event](https://likaiucas.github.io/vem-project/#events) illustrates how the coding agent combines actors, motion and a camera in a single program. In the source repository, see `examples/street/luxembourg-gare.json`, `scripts/street_tour.py` and `scripts/StreetTour.java`. The scene file selects paths on the map, a lead walker, two other pedestrians, a train and camera offsets. The Python program samples positions and camera keyframes. Java constructs the meshes and renders the actors in the mapped scene. The agent writes the scenario before playback. Actor trajectories follow the program without responding to other actors.
+
+With the corresponding map extract and desktop runtime, run
+
+```sh
+python scripts/street_tour.py scene.osm examples/street/luxembourg-gare.json out/station --classpath "<desktop-runtime-classpath>" --fps 12 --seconds 5
+```
+
+The train starts at 4.8 m/s and reaches zero at the last sampled state, 59/12 s. Its programmed distance is 11.8 m. The camera follows the lead walker. Changing the train speed leaves this walk and the camera track unchanged. The preview repeats each state twice. The three panels show the same frame, projected boxes and actor tracks. The displayed speeds and distances use the programmed motion law. Distances in the projected coordinates may differ slightly. The station example has no paired H3 baseline and contributes no aerial scores.
+
 ## Replaying the waypoint edit in Figure 3
 
 Run the following from the repository root with NumPy and OpenCV. The first command measures the two archived 640 × 360 renders in `doc/vem-letter/arc-edit` without a generator or a map download. The second command renders both views again with the desktop runtime and an Arc map extract.
