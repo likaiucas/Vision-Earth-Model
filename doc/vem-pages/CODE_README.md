@@ -66,7 +66,7 @@ Use the same account, API prefix and capture directory to resume an existing tas
 
 See [reproduction notes](doc/vem-letter/REPRODUCE.md) for the two evaluation protocols. Media and generated artifacts live outside this source snapshot. The evaluation scripts require the archived experiments and the gallery builder expects the full local media tree. The standalone display site already contains its compiled assets and needs no Python or API credentials.
 
-The paper reports [three matched aerial pairs](scripts/vem_pairs.json) in Cologne, Paris and Sydney. The gallery and atlas also show street routes in Liège and Brussels. Older runs, the Eiffel orbit and the Luxembourg platform walk remain in the media archive. The corrected Cologne pullback retains both towers.
+The paper reports [three matched aerial pairs](scripts/vem_pairs.json) in Cologne, Paris and Sydney. The gallery and atlas also show street routes in Liège and Brussels. The [Eiffel orbit](https://likaiucas.github.io/vem-project/#ref-eiffel) is shown separately because the input renders differ. The [Sydney label preview](https://likaiucas.github.io/vem-project/#labels-sydney) uses the corrected Opera House podium. The corrected Cologne pullback retains both towers.
 
 ## Upstream and credits
 

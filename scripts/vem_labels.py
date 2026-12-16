@@ -19,11 +19,24 @@ from vem_pairs import ROOT, PAPER_AERIAL, digest, load_pairs
 
 OUT = ROOT / 'target/vem-pages/labels'
 DOC = ROOT / 'doc/vem-letter'
-AERIAL = {
-    'cologne': ('cologne-centre-pullback-v2', 150, 920),
-    'arc': ('arc-de-triomphe-nadir-v2', 345, 396),
-    'sydney': ('sydney-harbour-preserved-coverage', 198, 1022),
-}
+CAPTURES = json.loads(Path(__file__).with_name('vem_captures.json').read_text(encoding='utf8'))
+AERIAL = {key:(item['directory'], *item['range_m']) for key,item in CAPTURES.items()}
+
+
+def orbit_files():
+    """An illustrative orbit, deliberately separate from the matched experiment."""
+    record = CAPTURES['eiffel']['archive']
+    paths = {role:ROOT/item['path'] for role,item in record.items()}
+    for role,path in paths.items():
+        if not path.resolve().is_relative_to(ROOT) or digest(path)!=record[role]['sha256']:
+            raise ValueError(f'Wrong Eiffel asset: {role}')
+    receipt=json.loads(paths['with'].with_name('generation.json').read_text(encoding='utf8'))
+    if (receipt['state']!='complete' or receipt['reference_sha256']!=digest(paths['proxy_with'])
+            or [item['sha256'] for item in receipt['reference_images']]!=[digest(paths['photo'])]):
+        raise ValueError('Eiffel reference mismatch')
+    return paths
+
+
 TOURS = {'liege': 'liege-b3', 'brussels': 'brussels-atomium'}
 CLASSES = dict(Building='e0614d', Road='f6cc5f', Rail='af80ed', Water='3a8bdd',
                Vegetation='51b369', Paved='adadad', Terrain='7e664d', Other='ededed',
@@ -113,7 +126,7 @@ def projection(key, meta, i, image):
 
 def make(key, proxy, table):
     aerial = key in AERIAL
-    info = {'kind':'aerial' if aerial else 'street','proxy_sha256':digest(proxy)}
+    info = {'kind':'aerial' if aerial else 'street'}
     if aerial:
         name,lo,hi = AERIAL[key]
         src = ROOT/'regional-landmarks/aerial-regression/verified'/name
@@ -123,15 +136,24 @@ def make(key, proxy, table):
                       'fps','resolution','depth','surface_only'):
             if meta[field]!=submitted[field]:
                 raise ValueError((key,field))
-        assert submitted['reference_sha256']==info['proxy_sha256']
+        if digest(proxy)!=submitted['reference_sha256']:
+            raise ValueError(f'{key}: incorrect video input')
+        # Matching poses alone cannot identify a render after geometry changes.
+        for filename,sha in CAPTURES[key]['files'].items():
+            if digest(src/filename)!=sha:
+                raise ValueError(f'{key}: mismatched annotation capture {filename}')
         assert digest(src/'reference.mp4')==meta['reference_sha256']
         assert meta['depth']=={'kind':'camera_axis_z','meters_per_unit':.1,'background':65535}
         source = src/'reference.mp4'
         raw = {f:meta[f] for f in ('source_sha256','projection_origin_lat_lon','intrinsics','frames',
                                     'lod','fps','resolution','depth','world_coordinates')}
         raw['semantic_rgb_hex'] = CLASSES
+        raw['ground_gap_fill_elevation_m']=meta.get('ground_gap_fill_elevation_m')
+        raw['files']=CAPTURES[key]['files']
+        # Always show the RGB belonging to the mask, even after a model revision.
+        proxy=source
         if table is not None:
-            info.update(limits=[lo,hi], classes=CLASSES, semantic=table[src/'semantics.mkv'],
+            info.update(rgb=table[source], limits=[lo,hi], classes=CLASSES, semantic=table[src/'semantics.mkv'],
                         depth=table[src/'depth.mkv'])
         layers = zip(frames(src/'semantics.mkv'),frames(src/'depth.mkv',depth=True),strict=True)
     else:
@@ -145,6 +167,7 @@ def make(key, proxy, table):
             assert i==frame['frame_index'] and abs(frame['time_s']-i/12)<1e-6
             for actor,a in frame['actors'].items():
                 assert a['position_xyz_m']==meta['trajectories'][actor][i]['position_xyz_m']
+    info['proxy_sha256']=digest(proxy)
     source_frames = [small(im) for im in frames(source,raw['fps'])]
     raw.update(display_fps=24, proxy_sha256=info['proxy_sha256'], source_sha256_rgb=digest(source),
                display_to_source=[i*raw['fps']//24 for i in range(120)])
@@ -170,7 +193,7 @@ def make(key, proxy, table):
                 row = np.hstack([image,a,b])
                 proc.stdin.write(row.tobytes())
                 if i==60:
-                    snapshot = a.copy(),b.copy()
+                    snapshot = image.copy(),a.copy(),b.copy()
                     cv.imwrite(str(OUT/(key+'.jpg')),row,[cv.IMWRITE_JPEG_QUALITY,96])
         if proc.wait():
             raise RuntimeError(encoder[0])
@@ -189,26 +212,31 @@ def plate(images):
     tiff = DOC/'paired-tiff/plate-labels.tif'
     tiff.parent.mkdir(exist_ok=True,parents=True)
     pdfmetrics.registerFont(TTFont('VeraBold',str(Path(reportlab.__file__).parent/'fonts/VeraBd.ttf')))
-    c = Canvas(str(pdf),pagesize=(516,77),invariant=True)
+    c = Canvas(str(pdf),pagesize=(516,155),invariant=True)
     c.setTitle('Aerial semantic classes and camera-axis depth at 2.50 s')
     c.setAuthor('Vision Earth Model')
-    for j,key in enumerate(PAPER_AERIAL):
-        x0=172.5*j
-        city={'arc':'Paris','sydney':'Sydney','cologne':'Cologne'}[key]
+    names={'arc':'Paris   /   Arc de Triomphe','sydney':'Sydney   /   Opera House',
+           'cologne':'Cologne   /   Cathedral','eiffel':'Paris   /   Eiffel Tower'}
+    for j,key in enumerate((*PAPER_AERIAL,'eiffel')):
+        c.saveState()
+        c.translate(259*(j%2),78*(1-j//2))
+        x0=0
+        city=names[key]
         _,lo,hi=AERIAL[key]
         c.setFillColor(HexColor('#102e43'))
-        c.rect(x0,63,171,14,stroke=0,fill=1)
+        c.rect(x0,63,257,14,stroke=0,fill=1)
         c.setFillColor(HexColor('#ffffff'))
         c.setFont('VeraBold',8.6)
-        c.drawCentredString(x0+85.5,66.7,city)
+        c.drawCentredString(x0+128.5,66.7,city)
         for k,im in enumerate(images[key]):
             x=x0+86*k
-            c.setFillColor(HexColor('#e5f0f3' if not k else '#e0f2ee'))
+            c.setFillColor(HexColor('#e5f0f3' if k!=2 else '#e0f2ee'))
             c.rect(x,49,85,13,stroke=0,fill=1)
-            c.setFillColor(HexColor('#102e43' if not k else '#006964'))
+            c.setFillColor(HexColor('#102e43' if k!=2 else '#006964'))
             c.setFont('VeraBold',7.6)
-            c.drawCentredString(x+42.5,52.8,'Semantics' if not k else f'Depth {lo}–{hi} m')
+            c.drawCentredString(x+42.5,52.8,('Proxy RGB','Semantics',f'Depth {lo}–{hi} m')[k])
             c.drawImage(ImageReader(Image.fromarray(im[:,:,::-1])),x,0,width=85,height=47.8125)
+        c.restoreState()
     c.save()
     with pymupdf.open(pdf) as doc:
         pix=doc[0].get_pixmap(dpi=600)
@@ -220,6 +248,7 @@ def build(pairs, table):
     data,images = {},{}
     for key,pair in pairs.items():
         data[key],images[key]=make(key,pair['proxy'],table)
+    data['eiffel'],images['eiffel']=make('eiffel',orbit_files()['proxy_with'],table)
     plate(images)
     return data
 

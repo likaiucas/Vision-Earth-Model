@@ -1653,7 +1653,9 @@ public class RoadModule extends ConfigurableWorldModule {
 			} else if (TunnelModule.isBelowSurface(area.getTags())) {
 				return GroundState.BELOW;
 			} else {
-				return GroundState.ON;
+				// Pedestrian areas on a floor or roof must not be cut away by the
+				// supporting building during ground-footprint subtraction.
+				return super.getGroundState();
 			}
 		}
 

@@ -24,7 +24,7 @@ h1,h2,h3,p,figure{margin:0}
 h1{font:normal clamp(44px,5.7vw,78px)/1.1 Georgia,serif;letter-spacing:-.051em;margin:9px 0}
 .subtitle{font-size:clamp(16px,1.6vw,21px);color:var(--muted)}
 h2{font-size:clamp(23px,2.2vw,32px);line-height:1.2;letter-spacing:-.035em}
-.places{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:25px}
+.places{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:25px}
 .places button{overflow:hidden;position:relative;padding:0;background:#163638;height:88px;isolation:isolate;display:flex;flex-direction:column;justify-content:end;align-items:start;gap:0;border:none;color:white}
 .places button[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:3px}
 .places img,.places button:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .25s}
@@ -46,6 +46,8 @@ figure a[download]{left:auto;right:10px;top:auto;bottom:10px;pointer-events:auto
 #references h2,#images h2{margin:8px 0}h3{font-weight:600;font-size:18px;letter-spacing:-.02em}
 #references{scroll-margin-top:6px}
 #references #note{margin:14px 0 4px;color:var(--ink)}
+@media(min-width:651px){.inputs.orbit{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.inputs.orbit #photo{grid-column:1/-1}}
 .inputs figure{background:#152b30}
 #photo figure{background:#e7efec}
 video{cursor:pointer}

@@ -21,14 +21,16 @@ def verify_annotations(site,files,web):
         assets[ext]=web/url
         assert version==digest(web/url)[:12]
     raw=json.loads(assets['json'].read_text(encoding='utf8'))
-    proxy=files[site['pair']['proxy']]
+    proxy=files[data['rgb'] if 'rgb' in data else site['pair']['proxy']]
     assert data['proxy_sha256']==raw['proxy_sha256']==proxy['sha256']
     fps=24 if data['kind']=='aerial' else 12
     assert raw['fps']==fps and len(raw['frames'])==5*fps
     assert raw['display_to_source']==[i*fps//24 for i in range(120)]
     if fps==24:
+        assert raw['files']['reference.mp4']==proxy['sha256']
         for name in ('semantic','depth'):
             entry=files[data[name]]
+            assert entry['sha256']==raw['files'][entry['name']]
             assert entry['site']==site['key'] and digest(web/entry['url'])==entry['sha256']
     assert cv.imread(str(assets['jpg'])).shape==(360,1920,3)
     preview=cv.VideoCapture(str(assets['mp4']))
@@ -55,6 +57,10 @@ def verify():
     manifest=json.loads((web/'manifest.json').read_text(encoding='utf8'))
     selected={s['key']:s['pair'] for s in manifest['sites'] if 'pair' in s}
     assert tuple(selected)==KEYS
+    orbit=next(s for s in manifest['sites'] if s['key']=='eiffel')
+    assert 'scores' not in orbit and 'pair' not in orbit
+    assert orbit['orbit']['proxy']!=orbit['orbit']['proxy_with']
+    verify_annotations(orbit,manifest['files'],web)
     sources=rows(tiff/'sources.csv')
     summary=rows(data/'summary.csv')
     assert len(summary)==2*len(KEYS)

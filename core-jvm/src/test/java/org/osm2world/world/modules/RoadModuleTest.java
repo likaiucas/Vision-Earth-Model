@@ -18,11 +18,35 @@ import org.osm2world.map_data.creation.MapDataBuilder;
 import org.osm2world.map_data.data.MapData;
 import org.osm2world.map_data.data.MapNode;
 import org.osm2world.map_data.data.TagSet;
+import org.osm2world.map_elevation.data.GroundState;
 import org.osm2world.math.VectorXZ;
 import org.osm2world.world.modules.RoadModule.Lane;
 import org.osm2world.world.modules.RoadModule.RoadPart;
 
 public class RoadModuleTest {
+
+	@Test
+	public void testPedestrianPodiumKeepsFloorAttachment() {
+		var builder = new MapDataBuilder();
+		builder.createWayArea(List.of(builder.createNode(0, 0), builder.createNode(40, 0),
+				builder.createNode(40, 40), builder.createNode(0, 40)),
+				TagSet.of("building", "yes", "building:levels", "3"));
+		var podium = builder.createWayArea(List.of(builder.createNode(5, 5), builder.createNode(15, 5),
+				builder.createNode(15, 15), builder.createNode(5, 15)),
+				TagSet.of("highway", "pedestrian", "area", "yes", "level", "2", "layer", "2"));
+		var plaza = builder.createWayArea(List.of(builder.createNode(50, 5), builder.createNode(60, 5),
+				builder.createNode(60, 15), builder.createNode(50, 15)),
+				TagSet.of("highway", "pedestrian", "area", "yes"));
+
+		var scene = new O2WConverter().convert(builder.build(), null);
+		var road = podium.getRepresentations().stream().filter(RoadModule.RoadArea.class::isInstance)
+				.findFirst().orElseThrow();
+		assertEquals(GroundState.ATTACHED, road.getGroundState());
+		assertTrue(!road.getGroundFootprint().isEmpty());
+		assertTrue(scene.getMeshesWithMetadata(new O2WConfig()).stream()
+				.anyMatch(mesh -> podium.equals(mesh.metadata().mapElement())));
+		assertEquals(GroundState.ON, new RoadModule().new RoadArea(plaza).getGroundState());
+	}
 
 	@Test
 	public void testSurfaceExportOfTransport() {

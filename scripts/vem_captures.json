@@ -1,0 +1,76 @@
+{
+  "cologne": {
+    "directory": "cologne-centre-pullback-v2",
+    "range_m": [
+      150,
+      920
+    ],
+    "files": {
+      "reference.mp4": "ea2a4e2d3c14ee82f09ebaa709fdbbdfc397078424d811a243d4e23d6b59d6c9",
+      "depth.mkv": "45766796cb5cdad206e376e773a623a200febf8a5ae27c9633efa4f276fa4f02",
+      "semantics.mkv": "290aa9fd61b087e6475cc7bb2c32495fd15e6815d186b8dd5ef2925fa89155c7",
+      "capture.json": "ea21e2bf0bc52c2c6d04f60be7880378e48cbdb47fc0c53538be918f2a0d6913"
+    }
+  },
+  "arc": {
+    "directory": "arc-de-triomphe-nadir-v2",
+    "range_m": [
+      345,
+      396
+    ],
+    "files": {
+      "reference.mp4": "c5e34c0f141c1a69ff41f4713cebda1a79771fedfbc2bd58ff66b655b3dba165",
+      "depth.mkv": "3a3c73b8c8a082558d761f209dbb4edf2c5a2e8de5a81ff4eb4f78dfa110687a",
+      "semantics.mkv": "dc18710bab1b5e54d26bbaf2a9f4cb4fb0ed9cda10b00a78bd92e4ff98f21754",
+      "capture.json": "acea69621b0ea2e90c02e97994d94f16f1b6ff226964577d99e37c7870e809e9"
+    }
+  },
+  "sydney": {
+    "directory": "sydney-harbour-podium-v4",
+    "range_m": [
+      195,
+      1022
+    ],
+    "files": {
+      "reference.mp4": "d6a3101929133e2133fec9c38ae54e3bb4f2fd215ae64253ef012d8070b9e987",
+      "depth.mkv": "8c9bab7d32fa7544052629cd696fc3e8b7483f1a32b28ad6395e2e8d1ce25671",
+      "semantics.mkv": "f1db8878b29e7e7d2cb2009abf7c68eb80b59f9cfa0f6f8235dc20a34fd64af0",
+      "capture.json": "7c8f757ce051b62b8e238c8ddf3564ed9f749a1ecb32070cdff97d66e748b48a"
+    }
+  },
+  "eiffel": {
+    "directory": "eiffel-ground-filled",
+    "range_m": [
+      422,
+      1072
+    ],
+    "files": {
+      "reference.mp4": "2de13f19be99f9283d0ba9bc408435341c6d3f1ca06ef929d7e888468c316f41",
+      "depth.mkv": "19974aec94fed8004d4e8a143984dcb9beb2bd220cde19e30c29d48f316b30b3",
+      "semantics.mkv": "a839aa83fe888741d7074baa8656909de4b647e6b18e9b6fb2debd5a2a08ac18",
+      "capture.json": "01e58fa877b5dd2bed3a0427fad533b60cbcf80a96a5cc2359846e1b2e64b7ac"
+    },
+    "archive": {
+      "proxy": {
+        "path": "eiffel-api-result/reference.mp4",
+        "sha256": "ea1652b3863f6d432e6f61ae4a122a7e2f6a8990d0addaf8a353f03ca15eeb91"
+      },
+      "without": {
+        "path": "eiffel-api-result/eiffel-orbit-realistic.mp4",
+        "sha256": "d2a2f1b960991200d6938468c8dced58a3ec908ba094c64f0426015bfb8a5edd"
+      },
+      "proxy_with": {
+        "path": "regional-landmarks/h3-reference-rerun/eiffel/reference.mp4",
+        "sha256": "7c7d1284e70fd6eb08e6f185ad5f0f41cce619883e5301712714b9ec2b713529"
+      },
+      "photo": {
+        "path": "regional-landmarks/h3-reference-rerun/eiffel-tower-context.jpg",
+        "sha256": "407a79412935bbfc733fff18fe474d81999b94d2815c55502c7da53f263fc994"
+      },
+      "with": {
+        "path": "regional-landmarks/h3-reference-rerun/eiffel/realistic.mp4",
+        "sha256": "f9709fac0af62dd60b07832affb4426d918cb85bbb14a50ab34b60d29a3791b1"
+      }
+    }
+  }
+}

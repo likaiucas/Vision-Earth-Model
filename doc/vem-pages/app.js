@@ -5,11 +5,12 @@ const node=(type,parent,text='')=>{
   const el=document.createElement(type);el.textContent=text;parent.append(el);return el;
 };
 const videos=[$('proxy'),$('without'),$('with')];
+const orbitVideo=$('proxy_with_video');
 const siteOf=key=>sites.find(s=>s.key===key);
 // All three panels are cut from one decoded frame, including when seeking.
 const stream=$('annotation-stream'), panels=document.querySelectorAll('.panels canvas');
 const picker=$('label-site'), secondary=$('label-seek');
-for(const site of sites)if(site.pair)node('option',picker,site.label).value=site.key;
+for(const site of sites)if(site.labels)node('option',picker,site.label).value=site.key;
 function drawLabels(source){
   panels.forEach((el,i)=>el.getContext('2d').drawImage(source,i*640,0,640,360,0,0,640,360));
 }
@@ -38,6 +39,7 @@ function showLabels(site){
   function file(title,url){
     const a=node('a',links,title+' ↓');a.href=url;a.download='';
   }
+  $('label-rgb').textContent=air?'Label render · RGB':'Proxy RGB';
   if(air){
     for(const [name,hex] of Object.entries(data.classes)){
       const item=node('span',legend);
@@ -48,6 +50,9 @@ function showLabels(site){
     node('i',depth).className='ramp';
     depth.append(data.limits[1]+' m');
     $('label-info').textContent='120 poses at 24 Hz. The renderer replays each camera pose with OSM class colors. The original depth files store 0.1 m per unit, with 65535 for missing values (black). The preview uses a fixed scale for this route.';
+    if(site.key==='sydney')$('label-info').textContent+=' This pass restores the Opera House podium and fills ground gaps. The H3 inputs above predate the geometry correction.';
+    if(site.key==='eiffel')$('label-info').textContent+=' This pass fills the ground beneath the tower. It follows the orbit used for the photo run.';
+    file('Label render · RGB',files[data.rgb].url);
     file('Semantic masks · MKV',files[data.semantic].url);
     file('16-bit depth · MKV',files[data.depth].url);
     file('Camera poses & class key · JSON',data.json);
@@ -56,7 +61,7 @@ function showLabels(site){
     file('2D & 3D boxes, tracks and poses · JSON',data.json);
   }
   file('Synchronized preview · MP4',data.mp4);
-  const link=node('a',links,'Video pair ↑');link.href='#ref-'+site.key;
+  const link=node('a',links,site.orbit?'Orbit videos ↑':'Video pair ↑');link.href='#ref-'+site.key;
 }
 picker.onchange=()=>{choose(siteOf(picker.value));history.replaceState(null,'','#labels-'+picker.value)};
 $('label-play').onclick=()=>$('play').click();
@@ -65,7 +70,8 @@ secondary.oninput=()=>{$('seek').value=secondary.value;$('seek').oninput()};
 function stepLabel(n){secondary.value=Number(secondary.value)+n;secondary.oninput()}
 $('label-prev').onclick=()=>stepLabel(-1);
 $('label-next').onclick=()=>stepLabel(1);
-function bindPlayer(container,clips){
+function bindPlayer(container,allClips){
+  let clips=allClips;
   const [play,loopButton]=container.querySelectorAll('button');
   const seekBar=container.querySelector('input'),time=container.querySelector('output');
   let playing=false,loop=true,frame=60,serial=0;
@@ -129,11 +135,12 @@ function bindPlayer(container,clips){
     clips.forEach(v=>{if(!v.readyState)v.preload='auto'});
   };
   loopButton.onclick=()=>{loop=!loop;loopButton.setAttribute('aria-pressed',loop)};
-  clips.forEach(v=>{v.onloadedmetadata=()=>{v.currentTime=frame/24};v.onclick=play.onclick});
-  return ()=>{stop();showTime(60)};
+  allClips.forEach(v=>{v.onloadedmetadata=()=>{v.currentTime=frame/24};v.onclick=play.onclick});
+  return orbit=>{stop();clips=allClips.filter(v=>v!==orbitVideo||orbit);showTime(60)};
 }
-const resetMain=bindPlayer($('references').querySelector('.controller'),[...videos,stream]);
+const resetMain=bindPlayer($('references').querySelector('.controller'),[...videos,stream,orbitVideo]);
 const notes={
+  eiffel:'Eiffel Tower · These archived runs use different versions of the proxy. Compare the Seine in each input with its output above. The photo-guided video changes the river’s orientation during the orbit.',
   cologne:'Cologne Cathedral · The photo shows a closer view of the cathedral and station. The proxy pulls back to reveal the Rhine.',
   arc:'Arc de Triomphe · The IGN orthophoto is a single overhead view. Follow the position of the roundabout as the camera moves.',
   sydney:'Sydney Opera House · The photo shows the opposite side of Bennelong Point. It supplies cues for the shell tiles and podium.',
@@ -141,19 +148,34 @@ const notes={
   brussels:'Atomium · The video-only rerun specifies the timing of the camera pullback and passing car. The oncoming car exits at 4.67 s in the proxy, 4.46 s without a photo and 4.38 s with one.'
 };
 function choose(site){
-  resetMain();showLabels(site);
+  const orbit=Boolean(site.orbit), inputs=site.orbit||site.pair;
+  resetMain(orbit);showLabels(site);
+  $('orbit-figure').hidden=!orbit;
+  $('references').querySelector('.inputs').classList.toggle('orbit',orbit);
   $('title').textContent=site.label;
-  $('details').textContent=[site.place,site.coords,site.motion,site.labels.kind==='aerial'?'Paper · aerial':'Gallery extra · street'].join('   /   ');
+  $('comparison-type').textContent=orbit?'Different proxy renders · MiniMax H3':'Same camera path · MiniMax H3';
+  $('details').textContent=[site.place,site.coords,site.motion,orbit?'Illustrative orbit':site.labels.kind==='aerial'?'Paper · aerial':'Gallery extra · street'].join('   /   ');
+  if(!orbit&&orbitVideo.hasAttribute('src')){
+    orbitVideo.removeAttribute('src');orbitVideo.removeAttribute('poster');orbitVideo.load();
+  }
   $('places').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.key===site.key));
-  for(const video of videos){
-    const item=files[site.pair[video.id]];video.preload='metadata';
+  for(const video of (orbit?[...videos,orbitVideo]:videos)){
+    const item=files[inputs[video===orbitVideo?'proxy_with':video.id]];video.preload='metadata';
     video.poster=item.poster;video.src=item.url;video.load();
     const link=$('save-'+video.id);link.href=item.url;link.download=site.key+'-'+video.id+'.mp4';
   }
-  const image=files[site.pair.photo];
+  const image=files[inputs.photo];
   $('photo').href=image.url;$('photo-img').src=image.url;
   $('photo-img').alt=site.label+' — submitted photo';
   $('note').textContent=notes[site.key];
+  if(orbit){
+    $('score-without').textContent='';$('score-with').textContent='';
+    $('scores').textContent='Illustrative only. Different inputs prevent a matched comparison, so these clips are excluded from the paper scores.';
+    $('proxy-label').textContent='Without photo';
+    $('encodings').hidden=true;
+    $('proxy_with').removeAttribute('href');
+    return;
+  }
   for(const role of ['without','with']){
     $('score-'+role).textContent='CPS '+site.scores[role].toFixed(2);
   }
@@ -168,24 +190,24 @@ function choose(site){
 }
 for(const site of sites){
   node('option',$('site'),site.label).value=site.key;
-  if(!site.pair)continue;
+  if(!site.labels)continue;
   const b=node('button',$('places'));b.dataset.key=site.key;b.title=site.label;
-  const im=node('img',b);im.alt='';im.src=files[site.pair.with].poster;
-  node('b',b,site.key==='arc'?'Arc de Triomphe':site.place.split(',')[0]);
+  const im=node('img',b);im.alt='';im.src=files[(site.orbit||site.pair).with].poster;
+  node('b',b,site.key==='arc'||site.key==='eiffel'?site.label:site.place.split(',')[0]);
   b.onclick=()=>{choose(site);history.replaceState(null,'','#ref-'+site.key)};
 }
 function route(){
   if(location.hash==='#credits')$('credits').parentElement.open=true;
   if(location.hash==='#labels'||location.hash.startsWith('#labels-')){
     const site=siteOf(location.hash.slice(8));
-    if(site?.pair&&picker.value!==site.key)choose(site);
+    if(site?.labels&&picker.value!==site.key)choose(site);
     $('labels').scrollIntoView();return;
   }
   const key=location.hash.slice(5);
   const site=siteOf(key);
-  if(location.hash.startsWith('#ref-')&&site?.pair){
+  if(location.hash.startsWith('#ref-')&&site?.labels){
     if(picker.value!==site.key)choose(site);$('references').scrollIntoView();
-  }else if(key==='luxembourg'||key==='eiffel'){
+  }else if(key==='luxembourg'){
     $('site').value=key;list();$('archive').scrollIntoView();
   }else if(location.hash==='#video')$('references').scrollIntoView();
 }

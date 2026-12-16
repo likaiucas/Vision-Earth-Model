@@ -85,12 +85,18 @@ def build():
                 for r in csv.DictReader(stream)}
     for key,(label,place,motion,coords) in LOCATIONS.items():
         site=dict(key=key,label=label,place=place,motion=motion,coords=coords)
+        if key=='eiffel':
+            archive=vem_labels.orbit_files()
+            site['orbit']={role:table[p] for role,p in archive.items()}
+            site['labels']=annotations[key]
         if key in pairs:
             site['labels']=annotations[key]
             site['pair']={role:table[p] for role,p in pairs[key].items()}
             site['scores']={role:scores[key,role] for role in ('without','with')}
-            for role in ('proxy','with','without'):
-                entry=files[site['pair'][role]]
+        if key in pairs or key=='eiffel':
+            inputs=site.get('pair') or site['orbit']
+            for role in (('proxy','with','without','proxy_with') if key=='eiffel' else ('proxy','with','without')):
+                entry=files[inputs[role]]
                 cap=cv.VideoCapture(str(ROOT/entry['path']))
                 assert abs(cap.get(5)-24)<.001 and cap.get(7)>=120
                 cap.set(1,60)

@@ -24,7 +24,7 @@
 <a class="atlas" href="atlas-screen.pdf">Visual atlas &nbsp; ↗</a></div>
 <section id="references">
 <div id="places" class="places" aria-label="Choose a location"></div>
-<div class="line"><div><h2 id="title"></h2><p id="details"></p></div><span class="tag">Same camera path · MiniMax H3</span></div>
+<div class="line"><div><h2 id="title"></h2><p id="details"></p></div><span id="comparison-type" class="tag">Same camera path · MiniMax H3</span></div>
 <div class="pair">
 <figure><video muted playsinline preload="metadata" id="without" aria-label="H3 without photo"></video><figcaption>Without photo <span id="score-without"></span></figcaption><a id="save-without" download>Original ↓</a></figure>
 <figure><video muted playsinline preload="metadata" id="with" aria-label="H3 with photo"></video><figcaption>With photo <span id="score-with"></span></figcaption><a id="save-with" download>Original ↓</a></figure>
@@ -32,6 +32,7 @@
 <div class="controller"><button id="play">▶ Play</button><input id="seek" type="range" min="0" max="119" step="1" value="60" aria-label="Seek all videos"><output id="time">2.50 / 5 s</output><button id="loop" aria-pressed="true">Loop</button></div>
 <div class="pair inputs">
 <figure><video muted playsinline preload="metadata" id="proxy" aria-label="Earth Proxy input"></video><figcaption>Earth Proxy <span id="proxy-label"></span></figcaption><a id="save-proxy" download>Original ↓</a></figure>
+<figure id="orbit-figure" hidden><video id="proxy_with_video" muted playsinline preload="metadata" aria-label="Eiffel Tower proxy for the photo run"></video><figcaption>Proxy · with photo</figcaption><a id="save-proxy_with_video" download>Original ↓</a></figure>
 <a id="photo" target="_blank" rel="noopener"><figure><img id="photo-img" alt=""><figcaption>Photo input ↗ <span>Right run only</span></figcaption></figure></a>
 </div>
 <p id="note"></p>
@@ -45,7 +46,7 @@
 <p>One observation program sets the camera and scene state for every panel. These annotations belong to the proxy. Check alignment before transferring them to generated images or video.</p>
 <video id="annotation-stream" hidden muted playsinline preload="metadata"></video>
 <div class="panels">
-<div><h3>Proxy RGB</h3><canvas width="640" height="360" aria-label="Original proxy view"></canvas></div>
+<div><h3 id="label-rgb">Proxy RGB</h3><canvas width="640" height="360" aria-label="Original proxy view"></canvas></div>
 <div><h3 id="label-middle"></h3><canvas width="640" height="360" aria-labelledby="label-middle"></canvas></div>
 <div><h3 id="label-last"></h3><canvas width="640" height="360" aria-labelledby="label-last"></canvas></div>
 </div>
@@ -59,10 +60,10 @@
 <div id="stills"></div></section>
 <section id="archive"><div class="tag">04 &nbsp; / &nbsp; Source files</div>
 <div class="line"><h2>Media archive</h2><a href="manifest.json" download>Manifest &nbsp; ↓</a></div>
-<p>Original images, videos, depth maps and semantic labels, including earlier experiments. The Eiffel Tower runs use different proxy files. Luxembourg has no completed video-only baseline. Both remain available here as separate downloads. Files marked “Earlier Cologne render” may have incomplete tower geometry or coverage. MKV data is available for download.</p>
+<p>Original images, videos, depth maps and semantic labels, including earlier experiments. The Eiffel Tower orbit is a separate illustration with different proxy files for the two runs. Earlier Sydney captures may omit the podium. Luxembourg has no completed video-only baseline. Both remain available here as separate downloads. Files marked “Earlier Cologne render” may have incomplete tower geometry or coverage. MKV data is available for download.</p>
 <div class="tools"><select id="site" aria-label="Filter site"><option value="">All locations</option></select><select id="type" aria-label="Media format"><option value="">All media</option><option value="video">Videos · MP4</option><option value="image">Images · JPG / PNG</option><option value="data">Depth & labels · MKV</option></select><input type="search" id="search" aria-label="Search files" placeholder="Find a file or experiment"><output id="count"></output></div>
 <div id="files"></div><div class="paging"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
 </section>
-<footer><h3>Sources and attribution</h3><p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Geometry rendered with <a href="https://osm2world.org/">OSM2World</a>. Generated imagery may depart from the mapped location. The paper evaluates the three aerial routes. The gallery also includes two street routes with box and track annotations.</p>
+<footer><h3>Sources and attribution</h3><p>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Geometry rendered with <a href="https://osm2world.org/">OSM2World</a>. Generated imagery may depart from the mapped location. The paper evaluates the three aerial routes. The gallery also includes an illustrative Eiffel Tower orbit and two street routes with box and track annotations.</p>
 <details><summary>Photographs and orthophotos</summary><div id="credits"></div></details>
 </footer></main></body></html>
