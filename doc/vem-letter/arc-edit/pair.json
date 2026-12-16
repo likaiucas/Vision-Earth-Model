@@ -1,0 +1,45 @@
+{
+  "osm_sha256": "bf367893a37c2c4d7307484cc1e6f601cebffaae3c7c453e664879055d558e71",
+  "trajectory_sha256": "e8e90b87bf572c1459896aa58656f32acd157f91272f830830364a89ec9f45a5",
+  "poses": [
+    {
+      "frame_index": 60,
+      "time_seconds": 2.5,
+      "position_lat_lon_m": [
+        48.873760000000004,
+        2.29505,
+        395.0
+      ],
+      "look_at_lat_lon_m": [
+        48.87378,
+        2.29505,
+        0.0
+      ]
+    },
+    {
+      "frame_index": 60,
+      "time_seconds": 2.5,
+      "position_lat_lon_m": [
+        48.873760000000004,
+        2.29505,
+        295.0
+      ],
+      "look_at_lat_lon_m": [
+        48.87378,
+        2.29505,
+        0.0
+      ]
+    }
+  ],
+  "fov_y": 43,
+  "measurements": [
+    {
+      "area_px": 2316,
+      "median_depth_m": 348.0
+    },
+    {
+      "area_px": 4498,
+      "median_depth_m": 248.0
+    }
+  ]
+}

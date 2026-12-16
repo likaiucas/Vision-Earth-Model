@@ -26,6 +26,21 @@ The public source tree omits private API receipts, generated media, weights and 
 
 The earlier six-video scripts and files outside the paired output directory document exploratory experiments. They are outside the reported paired comparison.
 
+## Replaying the waypoint edit in Figure 3
+
+Run the following from the repository root with NumPy and OpenCV. The first command measures the two archived 640 × 360 renders in `doc/vem-letter/arc-edit` without a generator or a map download. The second command renders both views again with the desktop runtime and an Arc map extract.
+
+```sh
+python -c "from pathlib import Path; import sys; sys.path.insert(0, 'scripts'); from vem_flight_edit import measure; print(measure(Path('doc/vem-letter/arc-edit')))"
+python scripts/vem_flight_edit.py arc-de-triomphe-render.osm examples/aerial/arc-de-triomphe-nadir-v2-trajectory.json out/arc-edit --classpath "<desktop-runtime-classpath>"
+```
+
+The script samples the level trajectory at frame 60, changes the final elevation in meters with `end_position[2] = 195`, then resamples frame 60 using the same 24 Hz interpolation. Both views share the map, horizontal track, look-at targets and 43° vertical field of view. Only these two midpoint views are rendered for the edit experiment. The H3 comparisons retain their original level-flight input.
+
+Images 000000 and 000001 correspond to the level and descending programs at 2.5 s. The depth file contains two little-endian unsigned 16-bit planes in the same order, with 0.1 m per unit. The red eight-connected building component at pixel (320, 180) covers 2316 and 4498 pixels, with median depths of 348 and 248 m. As a projection check the area ratio is 1.94, close to the inverse squared depth prediction of 1.97 for a horizontal roof. The depth color ranges in the figure differ by 100 m so that the relief remains visible. Inspect the numeric depths to compare absolute distances.
+
+The map and trajectory digests are recorded in `arc-edit/pair.json`. A newer map or different renderer may give different counts. The archived map contains geometry warnings for some surrounding features. The edited pair is a fresh proxy render, independent of the archived 120-frame video streams. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
 ## Single images
 
 Figure 4 and the gallery use the same still pairs in `scripts/vem_stills.json`. Sydney uses the second pose of the original three-view route (2 s, bearing 250 degrees, vertical field of view 38 degrees). The surface-only LOD4 pass uses the expanded map, restored podium and ground fill at -0.3 m. Its exact RGB input and original Gemini JPEG are pinned to the generation record in `sydney-still-surface-v4/capture.json`. The semantic pass checks that the lower-left water contains no tunnel road. The historical images and their synthetic bridge are excluded from the selected pairs. The video comparison is unchanged.

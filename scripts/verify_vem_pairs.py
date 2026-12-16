@@ -71,6 +71,43 @@ def verify_overview(pdf):
         print('All nine Figure 1 titles match the subsections and have no link overlays.')
 
 
+def verify_flight_edit(pdf):
+    import pymupdf
+    from vem_flight_edit import flight_pair, measure, ARC_MAP
+    from vem_labels import flight_views
+    folder=ROOT/'doc/vem-letter/arc-edit'
+    record=json.loads((folder/'pair.json').read_text())
+    name='arc-de-triomphe-nadir-v2-trajectory.json'
+    trajectory=ROOT/'examples/aerial'/name
+    if not trajectory.exists():
+        trajectory=ROOT/'regional-landmarks/aerial-regression/verified'/name
+    program=json.loads(trajectory.read_text(encoding='utf-8-sig'))
+    assert record['osm_sha256']==ARC_MAP
+    assert list(flight_pair(program))==record['poses']
+    assert record['fov_y']==program['fov_y']
+    stats=measure(folder)
+    assert stats==record['measurements']
+    with pymupdf.open(pdf) as doc:
+        assert doc[0].search_for('end_position[2] = 195')
+        page,=[p for p in doc if p.search_for('Descending flight')]
+        text=' '.join(page.get_text().split())
+        a,b=stats
+        assert f"{a['area_px']} to {b['area_px']} pixels" in text
+        assert f"{a['median_depth_m']:g} to {b['median_depth_m']:g} m" in text
+        assert f"{b['area_px']/a['area_px']:.2f}" in text
+        assert f"{(a['median_depth_m']/b['median_depth_m'])**2:.2f}" in text
+        # Compare all six uncompressed panels under the two Arc row headers.
+        for label,views in zip(('Level flight','Descending flight'),flight_views(),strict=True):
+            y=page.search_for(label)[0].y1
+            panels=sorted((im for im in page.get_image_info(xrefs=True)
+                           if im['bbox'][0]<300 and y<im['bbox'][1]<y+25),
+                          key=lambda im: im['bbox'][0])
+            for im,view in zip(panels,views,strict=True):
+                pixels=pymupdf.Pixmap(doc,im['xref'])
+                assert pixels.samples==view[:,:,::-1].tobytes()
+    print('Flight edit, measurements and both RGB, semantic and depth triplets agree.')
+
+
 def verify_paper_stills(pdf,stills):
     """Check the final PDF pixels, including the enlargements, against each selected source."""
     import pymupdf
@@ -107,6 +144,7 @@ def verify():
     web=ROOT/'target/vem-pages'
     paper=ROOT/'doc/vem-letter'
     verify_overview(paper/'main.pdf')
+    verify_flight_edit(paper/'main.pdf')
     tiff=paper/'paired-tiff'
     data=ROOT/'regional-landmarks/grsl/paired'
     manifest=json.loads((web/'manifest.json').read_text(encoding='utf8'))

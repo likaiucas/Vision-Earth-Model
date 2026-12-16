@@ -206,23 +206,84 @@ def make(key, proxy, table):
     return info,snapshot
 
 
+def flight_views():
+    from vem_flight_edit import ARC_MAP, measure
+    root = DOC/'arc-edit'
+    pair = json.loads((root/'pair.json').read_text())
+    assert pair['osm_sha256']==ARC_MAP and measure(root)==pair['measurements']
+    z = np.fromfile(root/'rgb/depth.raw',dtype='<u2').reshape(2,360,640)
+    for i,lo in enumerate((345,245)):
+        name=f'{i:06d}.png'
+        montage=[cv.imread(str(root/mode/name)) for mode in ('rgb','semantic')]
+        values=np.clip((z[i].astype(float)*.1-lo)*255/51,0,255).astype('uint8')
+        colored=cv.applyColorMap(values,cv.COLORMAP_VIRIDIS)
+        colored[z[i]==65535]=0
+        yield (*montage,colored)
+
+
+def flight_chart(c):
+    c.setFillColor(HexColor('#e7f3f2'))
+    c.rect(0,0,257,77,stroke=0,fill=1)
+    def text(x,y,s,col='#102e43',size=8,font='VeraBold'):
+        c.setFont(font,size)
+        c.setFillColor(HexColor(col))
+        c.drawString(x,y,s)
+    text(7,64,'Paris / Arc de Triomphe',size=8.35)
+    text(7,50,'Final waypoint elevation',size=7.7)
+    text(7,35,'395 m',size=8.8)
+    text(48,35,'to',size=7.7)
+    text(63,35,'195 m','#006964',8.8)
+    text(7,19,'Mask area at 2.5 s',size=7.7)
+    text(7,6,'2316 to 4498 pixels','#006964',8.4)
+    navy,teal='#102e43','#006964'
+    text(137,64,'Camera elevation (m)',size=8)
+    c.setStrokeColor(HexColor('#abc4c6'))
+    c.setLineWidth(.6)
+    c.line(153,17,247,17)
+    c.line(153,17,153,54)
+    c.setDash(2,2)
+    c.line(200,17,200,54)
+    c.setDash()
+    for y,h in [(54,395),(35.5,295),(17,195)]:
+        text(130,y-2.5,str(h),size=7.3)
+    for y,col in [(54,navy),(17,teal)]:
+        c.setStrokeColor(HexColor(col))
+        c.setLineWidth(1.5)
+        c.line(153,54,247,y)
+        c.setFillColor(HexColor(col))
+        c.circle(200,(54+y)/2,2.35,stroke=0,fill=1)
+    for x,t in [(151,'0'),(190,'2.5 s'),(235,'5 s')]:
+        text(x,4,t,size=7.2)
+
+
 def plate(images):
     pdf = DOC/'figures/labels.pdf'
     pdf.parent.mkdir(exist_ok=True,parents=True)
     tiff = DOC/'paired-tiff/plate-labels.tif'
     tiff.parent.mkdir(exist_ok=True,parents=True)
     pdfmetrics.registerFont(TTFont('VeraBold',str(Path(reportlab.__file__).parent/'fonts/VeraBd.ttf')))
-    c = Canvas(str(pdf),pagesize=(516,155),invariant=True)
+    c = Canvas(str(pdf),pagesize=(516,233),invariant=True)
     c.setTitle('Aerial semantic classes and camera-axis depth at 2.50 s')
     c.setAuthor('Vision Earth Model')
     names={'arc':'Paris   /   Arc de Triomphe','sydney':'Sydney   /   Opera House',
            'cologne':'Cologne   /   Cathedral','eiffel':'Paris   /   Eiffel Tower'}
-    for j,key in enumerate((*PAPER_AERIAL,'eiffel')):
+    c.saveState()
+    c.translate(0,156)
+    flight_chart(c)
+    c.restoreState()
+    images['level'],images['descent']=flight_views()
+    for key,xpos,ypos in [('level',0,78),('descent',0,0),('cologne',259,156),
+                          ('sydney',259,78),('eiffel',259,0)]:
         c.saveState()
-        c.translate(259*(j%2),78*(1-j//2))
+        c.translate(xpos,ypos)
         x0=0
-        city=names[key]
-        _,lo,hi=AERIAL[key]
+        if key in ('level','descent'):
+            level=key=='level'
+            city='Level flight   /   395 m' if level else 'Descending flight   /   295 m'
+            lo,hi=(345,396) if level else (245,296)
+        else:
+            city=names[key]
+            _,lo,hi=AERIAL[key]
         c.setFillColor(HexColor('#102e43'))
         c.rect(x0,63,257,14,stroke=0,fill=1)
         c.setFillColor(HexColor('#ffffff'))

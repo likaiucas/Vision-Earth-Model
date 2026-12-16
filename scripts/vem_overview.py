@@ -211,8 +211,11 @@ def overview():
     label(386.5,126,'Prompt',7.3,navy,True,True)
     # Program -> scene.  Annotations leave the renderer along their own branch.
     rect(0,34,146,39,'#e1f2ee')
-    label(8,58,'Observation program',8.7,teal,True)
-    label(8,43,'Flight path and camera pose',8.0,ink)
+    label(8,61,'Flight program',8.7,teal,True)
+    label(8,49.5,'Set final elevation in meters',7.8,ink)
+    c.setFont('Courier-Bold',8.3)
+    fill(teal)
+    c.drawString(8,38,'end_position[2] = 195')
     arrow([(129,73),(129,86),(142,95)],teal)
     rect(151,34,145,39,paper)
     label(159,58,'Proxy annotations',8.7,navy,True)
