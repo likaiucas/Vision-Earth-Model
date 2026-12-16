@@ -17,7 +17,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
 import aerial_contours as ac
-from vem_pairs import KEYS, PAPER_AERIAL, load_pairs
+from vem_pairs import KEYS, PAPER_AERIAL, load_pairs, load_stills
 
 ROOT = ac.ROOT
 REG = ROOT/'regional-landmarks'
@@ -42,7 +42,7 @@ LOC = {
     'brussels': ('Brussels, Belgium', 'Atomium', 'Driving'),
     'lux': ('Luxembourg City', 'Gare Centrale', 'Platform walk')
 }
-STILLS = {'arc': 'arc-de-triomphe', 'sydney': 'sydney-harbour'}
+
 
 
 def comparison(key, role):
@@ -88,14 +88,9 @@ def extract():
                 if n in TIMES:
                     record(key, role, n, path, pixels, 'video', n)
             video.release()
-    for key, name in STILLS.items():
-        idx = (REG/f'{name}-matched-frame.txt').read_text().strip()
-        for role, suffix in [('proxy','frame-'+idx),('gemini','realistic')]:
-            path = REG/(name+'-'+suffix+'.png')
+    for key,(idx,paths) in load_stills().items():
+        for role,path in paths.items():
             record(key,'still-'+role,0,path,cv.imread(str(path)), 'single image',idx)
-    for role, filename in [('proxy','eiffel-image-reference'),('gemini','gemini-eiffel'),('gpt','gpt-eiffel')]:
-        path=ROOT/'eiffel-api-result'/(filename+'.png')
-        record('eiffel','still-'+role,0,path,cv.imread(str(path)),'single image')
     camera=json.loads(pairs['arc']['proxy'].with_name('capture.json').read_text())
     for epoch in ['2011-2015','2016-2020']:
         path=REG/'grsl'/(epoch+'.jpg')
@@ -149,6 +144,11 @@ def sequence_plate():
 
 
 def print_figures():
+    # Never reuse a stale proxy or generated master when the still selection changes.
+    for key,(_,paths) in load_stills().items():
+        for role,source in paths.items():
+            if not np.array_equal(cv.imread(str(source)),cv.imread(str(comparison(key,role)))):
+                raise ValueError(f'Stale {key} {role} master. Rebuild without --reuse.')
     sequence_plate()
     c=Canvas(str(FIG/'stills.pdf'),pagesize=(512,118),invariant=True)
     c.setTitle('Regional details in three single-image requests')
@@ -161,13 +161,13 @@ def print_figures():
             label(c,x,91,84,12,labels[k],7.9, PAPER if not k else '#e0f2ee',INK if not k else TEAL)
             tile(c,comparison(key,role),x,43,84,47.5)
         # Local crops show a feature at greater magnification, with the crop indicated.
-        cx,cy={'arc':(.50,.54),'eiffel':(.47,.43),'sydney':(.51,.52)}[key]
+        cx,cy={'arc':(.50,.54),'eiffel':(.47,.43),'sydney':(.51,.51)}[key]
         for k,role in enumerate(['proxy','gemini']):
             x=j*171.5+k*85
             path=comparison(key,role)
             with Image.open(path) as im:
                 w,h=im.size
-                frac=.49
+                frac=.58 if key=='sydney' else .49
                 dy=frac*w*41/84/h
                 bounds=(cx-frac/2,cy-dy/2,cx+frac/2,cy+dy/2)
                 crop=im.crop(tuple(round(v*s) for v,s in zip(bounds,(w,h,w,h))))

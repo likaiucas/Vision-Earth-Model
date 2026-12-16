@@ -90,3 +90,29 @@ def load_pairs(receipts=True):
                         raise ValueError(f'{key}: wrong {role} task')
         pairs[key] = paths
     return pairs
+
+
+def load_stills():
+    """Use the exact same input/output files in the gallery and the paper."""
+    spec=json.loads(SPEC.with_name('vem_stills.json').read_text(encoding='utf8'))
+    result={}
+    for site,entry in spec.items():
+        paths={}
+        for role,item in entry.items():
+            if role=='frame':
+                continue
+            path=ROOT/item['path']
+            if not path.resolve().is_relative_to(ROOT) or digest(path)!=item['sha256']:
+                raise ValueError(f'{site}: wrong still {role}')
+            paths[role]=path
+        if site=='sydney':
+            capture=json.loads(paths.pop('capture').read_text(encoding='utf8'))
+            paths.pop('semantic')
+            if (not capture['surface_only'] or capture['lod']!=4
+                    or capture['input_sha256']!=entry['proxy']['sha256']
+                    or capture['output_sha256']!=entry['gemini']['sha256']
+                    or capture['poses'][int(entry['frame'])-1]['image']!=paths['proxy'].name
+                    or capture['model']!='gemini-3.1-flash-image'):
+                raise ValueError('Sydney still does not match the surface-only submission')
+        result[site]=(entry['frame'],paths)
+    return result

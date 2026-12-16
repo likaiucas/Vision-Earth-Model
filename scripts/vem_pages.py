@@ -9,7 +9,7 @@ from zipfile import ZIP_STORED, ZipFile
 
 import cv2 as cv
 import aerial_contours as ac
-from vem_pairs import load_pairs
+from vem_pairs import load_pairs, load_stills
 import vem_labels
 
 ROOT = ac.ROOT
@@ -72,6 +72,10 @@ def build():
                 raise ValueError(dest)
             archived=(key=='cologne' and 'photo-pairs' not in src.parts and p.name!='cologne-dom.jpg'
                       and ('verified' not in src.parts or 'cologne-centre-pullback-v2' not in src.parts))
+            if key=='sydney' and (p.name.startswith('sydney-harbour-frame-') or
+                                  p.name in {'sydney-harbour-realistic.png','sydney-harbour-flight-realistic.mp4',
+                                             'sydney-harbour-flight-reference.mp4','sydney-reference.png','sydney-realistic.png'}):
+                archived=True
             entry=dict(site=key,path=src.as_posix(),name=p.name,url=dest.relative_to(OUT).as_posix(),
                        sha256=sha,size=p.stat().st_size,kind={'mp4':'video','mkv':'data'}.get(ext[1:],'image'),
                        archived=archived)
@@ -107,11 +111,9 @@ def build():
                 assert cv.imwrite(str(OUT/poster),img,[cv.IMWRITE_JPEG_QUALITY,94])
                 entry['poster']=poster
         sites.append(site)
-    stills=[('eiffel','Gemini',EF/'eiffel-image-reference.png',EF/'gemini-eiffel.png'),
-            ('eiffel','GPT',EF/'eiffel-image-reference.png',EF/'gpt-eiffel.png')]
-    for key,stem in [('arc','arc-de-triomphe'),('sydney','sydney-harbour')]:
-        idx=(REG/(stem+'-matched-frame.txt')).read_text().strip()
-        stills.append((key,'Gemini',REG/(stem+'-frame-'+idx+'.png'),REG/(stem+'-realistic.png')))
+    stills=[(key,model,paths['proxy'],paths[role])
+            for key,(_,paths) in load_stills().items()
+            for role,model in [('gemini','Gemini'),('gpt','GPT')] if role in paths]
     data=dict(files=files,sites=sites,stills=[dict(key=k,model=m,pair=[table[a],table[b]]) for k,m,a,b in stills])
     (OUT/'gallery.js').write_text('window.VEM='+json.dumps(data,ensure_ascii=False)+';',encoding='utf-8')
     (OUT/'manifest.json').write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')

@@ -214,6 +214,7 @@ function route(){
 choose(sites.find(s=>s.pair));
 stills.forEach(({key,model,pair})=>{
   const line=node('div',$('stills'));line.className='still-title';
+  if(key==='sydney')line.id='still-sydney';
   node('h3',line,siteOf(key).label);node('small',line,siteOf(key).place);
   const section=node('div',$('stills'));section.className='still';
   pair.forEach((id,i)=>{
@@ -235,7 +236,7 @@ function list(){
     const row=node('div',$('files'));row.className='file';
     const info=node('div',row),a=node('a',info,f.name);
     a.href=f.url;a.target='_blank';a.rel='noopener';
-    if(f.archived)node('strong',info,'Earlier Cologne render');
+    if(f.archived)node('strong',info,f.site==='sydney'?'Earlier Sydney render · superseded':'Earlier Cologne render');
     node('small',info,f.path.slice(0,-f.name.length));
     node('output',row,(f.size/1e6).toFixed(2)+' MB');
     const save=node('a',row,'Download ↓');save.download=f.name;save.href=f.url;

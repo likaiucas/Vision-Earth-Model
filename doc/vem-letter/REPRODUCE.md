@@ -26,6 +26,10 @@ The public source tree omits private API receipts, generated media, weights and 
 
 The earlier six-video scripts and files outside the paired output directory document exploratory experiments. They are outside the reported paired comparison.
 
+## Single images
+
+Figure 4 and the gallery use the same still pairs in `scripts/vem_stills.json`. Sydney uses the second pose of the original three-view route (2 s, bearing 250 degrees, vertical field of view 38 degrees). The surface-only LOD4 pass uses the expanded map, restored podium and ground fill at -0.3 m. Its exact RGB input and original Gemini JPEG are pinned to the generation record in `sydney-still-surface-v4/capture.json`. The semantic pass checks that the lower-left water contains no tunnel road. The historical images and their synthetic bridge are excluded from the selected pairs. The video comparison is unchanged.
+
 ## Synchronized annotations
 
 [Browse labels](https://likaiucas.github.io/vem-project/#labels-arc) for the five paired routes and the additional Eiffel Tower orbit. Each preview packs RGB and its two annotation panels into a single 1920 × 360 frame. The MP4 preview uses lossy compression. For measurements use the RGB, JSON and lossless FFV1 files linked under the viewer.

@@ -5,7 +5,7 @@ import math
 from statistics import mean
 import cv2 as cv
 import numpy as np
-from vem_pairs import load_pairs, ROOT, KEYS, PAPER_AERIAL, ROLES, digest
+from vem_pairs import load_pairs, load_stills, ROOT, KEYS, PAPER_AERIAL, ROLES, digest
 
 
 def rows(path):
@@ -86,6 +86,28 @@ def verify():
     assert orbit['orbit']['proxy']!=orbit['orbit']['proxy_with']
     verify_annotations(orbit,manifest['files'],web)
     sources=rows(tiff/'sources.csv')
+    stills=load_stills()
+    expected={(site,role) for site,(_,paths) in stills.items() for role in paths if role!='proxy'}
+    for item in manifest['stills']:
+        site,model=item['key'],item['model'].lower()
+        expected.remove((site,model))
+        idx,paths=stills[site]
+        for role,file_id in zip(('proxy',model),item['pair'],strict=True):
+            asset=manifest['files'][file_id]
+            row,=[r for r in sources if r['file']==f'{site}-still-{role}-000.tif']
+            assert not asset['archived'] and idx==row['frame']
+            assert row['source']==asset['path']==paths[role].relative_to(ROOT).as_posix()
+            assert row['source_sha256']==asset['sha256']==digest(web/asset['url'])==digest(paths[role])
+            assert np.array_equal(cv.imread(str(tiff/row['file'])),cv.imread(str(paths[role])))
+    assert not expected
+    # This crop is wholly in the harbour for the original 250-degree camera pose.
+    # The old renderer drew two carriageways across it.
+    spec=json.loads((ROOT/'scripts/vem_stills.json').read_text(encoding='utf8'))['sydney']
+    labels=cv.imread(str(ROOT/spec['semantic']['path']))
+    rgb=cv.imread(str(stills['sydney'][1]['proxy']))
+    assert labels.shape==rgb.shape==(540,960,3)
+    assert np.all(labels[380:,:380]==[221,139,58]) and np.all(rgb[380:,:380]==rgb[380,0])
+    print('All still pairs match the TIFFs. Sydney tunnel corridor is water.')
     summary=rows(data/'summary.csv')
     assert len(summary)==2*len(KEYS)
     text=(paper/'main.tex').read_text(encoding='utf8')

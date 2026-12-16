@@ -1,0 +1,47 @@
+{
+  "eiffel": {
+    "frame": "",
+    "proxy": {
+      "path": "eiffel-api-result/eiffel-image-reference.png",
+      "sha256": "d26bc28bce1113b55dbeb4595ec7f9746cc7f431b4183aeca3410a55aea06bca"
+    },
+    "gemini": {
+      "path": "eiffel-api-result/gemini-eiffel.png",
+      "sha256": "7039d84f1ff6b4e9fc5725a8d060fb1b1326ed860077c03b3c71aa41308167cf"
+    },
+    "gpt": {
+      "path": "eiffel-api-result/gpt-eiffel.png",
+      "sha256": "fa525ac52723f26cb9f1e07e526482033f17b7dd8314d10be7e699d564ce3435"
+    }
+  },
+  "arc": {
+    "frame": "01",
+    "proxy": {
+      "path": "regional-landmarks/arc-de-triomphe-frame-01.png",
+      "sha256": "ff324ac69904cef35968b2353e007957e16b833dd98c907da470d66847c27c61"
+    },
+    "gemini": {
+      "path": "regional-landmarks/arc-de-triomphe-realistic.png",
+      "sha256": "6767b161032deedafda1f4248187953e14792995004050417064aa6ec93fc717"
+    }
+  },
+  "sydney": {
+    "frame": "02",
+    "proxy": {
+      "path": "regional-landmarks/aerial-regression/verified/sydney-still-surface-v4/sydney-surface-02.png",
+      "sha256": "888f633ba2dadff2325bb6f4a3cf5481545a7497d0998832fac07b805adc643b"
+    },
+    "gemini": {
+      "path": "regional-landmarks/aerial-regression/verified/sydney-still-surface-v4/sydney-gemini.jpg",
+      "sha256": "5f74d23f582892931c4e2b21fc0bbdb97f83d5275463cabfc716b82a093bb3ca"
+    },
+    "capture": {
+      "path": "regional-landmarks/aerial-regression/verified/sydney-still-surface-v4/capture.json",
+      "sha256": "add252bc6a5d33ea4e5fc3121e7bff292fb22b5d112cf0283010572f3ccde31e"
+    },
+    "semantic": {
+      "path": "regional-landmarks/aerial-regression/verified/sydney-still-surface-v4/sydney-surface-02-labels.png",
+      "sha256": "87658bf8e7774d1c0e19424f91f0200fd6f071170b2e0e0fbe1eca5ced2c2f64"
+    }
+  }
+}
