@@ -195,11 +195,11 @@ def scene(x,y,rich):
 def overview():
     # Keep the section titles and hit areas aligned with main.tex.
     for x,title in [(115,'II-A  Earth Proxy construction'),
-                    (296,'II-C  RGB rendering'),
+                    (296,'II-C  Color rendering'),
                     (436,'II-F  Image and video synthesis')]:
         label(x,174,title,8.8,navy,True,True)
-    for x,sub in [(49,'OpenStreetMap data'),(174,'3D scene via OSM2World'),
-                  (312.5,'Frame or sequence'),(461.5,'Gemini or MiniMax-H3')]:
+    for x,sub in [(49,'OpenStreetMap (OSM)'),(174,'Scene via OSM2World'),
+                  (312.5,'Frame or sequence'),(461.5,'Texture and lighting')]:
         label(x,161,sub,8.1,muted,False,True)
     plan()
     city()
@@ -239,8 +239,8 @@ def overview():
     for x in (172,344):
         line([(x,2),(x,22)],'#a9bcc6',.7)
     for x,title,detail in [
-            (86,'III-A  Geographic appearance','LPIPS against a held-out orthophoto'),
-            (258,'III-B  Contour preservation','CPS against the proxy contours'),
+            (86,'III-A  Geographic appearance','Compare with a held-out orthophoto'),
+            (258,'III-B  Contour preservation','Compare edges with the proxy'),
             (430,'III-C  Temporal order','Forward and reversed sequences')]:
         label(x,15,title,8.5,teal,True,True)
         label(x,3,detail,7.5,ink,False,True)
