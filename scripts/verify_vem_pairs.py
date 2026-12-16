@@ -93,7 +93,8 @@ def verify_flight_edit(pdf):
         assert any(link.get('uri','').endswith('/vem-project/#events')
                    for page in doc for link in page.get_links())
         page,=[p for p in doc if p.search_for('Descending flight')]
-        text=' '.join(page.get_text().split())
+        # The reported measurements may follow the figure on another page.
+        text=' '.join(word for p in doc for word in p.get_text().split())
         a,b=stats
         assert f"{a['area_px']} to {b['area_px']} pixels" in text
         assert f"{a['median_depth_m']:g} to {b['median_depth_m']:g} m" in text
